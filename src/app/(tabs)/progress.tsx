@@ -9,7 +9,7 @@ import { WEEKLY_SET_TARGET, weeklySummary } from '@/domain/summary';
 import type { Muscle } from '@/domain/types';
 import { formatWeight } from '@/domain/units';
 import { useQuery } from '@/state/data';
-import { Card, Row, Screen, Text } from '@/ui/components';
+import { Button, Card, Row, Screen, Text } from '@/ui/components';
 import { MiniBars } from '@/ui/mini-chart';
 import { useColors } from '@/ui/theme';
 
@@ -54,6 +54,7 @@ export default function ProgressScreen() {
   return (
     <Screen>
       <Text variant="title">Progress</Text>
+      {cb.kind !== 'new' && <Button title="Ask the coach" kind="secondary" onPress={() => router.push('/coach')} />}
 
       {cb.kind === 'missed' && (
         <Card>

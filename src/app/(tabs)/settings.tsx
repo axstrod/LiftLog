@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import {
   buildExport,
@@ -17,8 +17,46 @@ import {
 } from '@/data/db';
 import { parseExport, setsToCsv } from '@/data/export';
 import { useDb, useQuery, useWrite } from '@/state/data';
+import { useCoachConfig } from '@/state/coach-config';
 import { cancelComebackNudge, rescheduleComebackNudge } from '@/state/nudge';
 import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
+
+function CoachServerSettings() {
+  const { loaded, url, token, load, save } = useCoachConfig();
+  const [u, setU] = useState<string | null>(null);
+  const [t, setT] = useState<string | null>(null);
+  useEffect(() => {
+    load();
+  }, [load]);
+  if (!loaded) return null;
+  const dirty = (u != null && u !== url) || (t != null && t !== token);
+  return (
+    <Card>
+      <Text variant="heading">Coach chat (optional)</Text>
+      <Text variant="small">Address and token of your LiftLog coach server. The token is kept in this device&apos;s secure storage.</Text>
+      <Field
+        label="Server address"
+        value={u ?? url}
+        onChangeText={setU}
+        placeholder="https://your-coach.example.com"
+        keyboardType="url"
+        plain
+      />
+      <Field label="Token" value={t ?? token} onChangeText={setT} placeholder="COACH_TOKEN" secure />
+      {dirty && (
+        <Button
+          title="Save coach server"
+          kind="secondary"
+          onPress={async () => {
+            await save(u ?? url, t ?? token);
+            setU(null);
+            setT(null);
+          }}
+        />
+      )}
+    </Card>
+  );
+}
 
 async function shareText(name: string, text: string, mimeType: string) {
   const file = new File(Paths.cache, name);
@@ -90,6 +128,8 @@ export default function SettingsScreen() {
         <Button title="Bar and plates" kind="secondary" onPress={() => router.push('/gym')} />
         <Button title="Plate calculator" kind="secondary" onPress={() => router.push('/plate-calculator')} />
       </Card>
+
+      <CoachServerSettings />
 
       <Card>
         <Text variant="heading">Your data</Text>

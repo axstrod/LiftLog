@@ -33,6 +33,7 @@ export default function RootLayout() {
           <Stack.Screen name="exercise-picker" options={{ presentation: 'modal', title: 'Choose exercise' }} />
           <Stack.Screen name="plate-calculator" options={{ presentation: 'modal', title: 'Plate calculator' }} />
           <Stack.Screen name="gym" options={{ title: 'Bar and plates' }} />
+          <Stack.Screen name="coach" options={{ title: 'Ask the coach' }} />
           <Stack.Screen name="program-import" options={{ presentation: 'modal', title: 'Paste a program' }} />
         </Stack>
         <RestTimerBanner />

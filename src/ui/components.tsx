@@ -174,13 +174,19 @@ export function Field({
   placeholder,
   keyboardType,
   multiline,
+  secure,
+  plain,
 }: {
   label: string;
   value: string;
   onChangeText: (t: string) => void;
   placeholder?: string;
-  keyboardType?: 'default' | 'decimal-pad';
+  keyboardType?: 'default' | 'decimal-pad' | 'url';
   multiline?: boolean;
+  /** Hide the text (tokens, passwords). */
+  secure?: boolean;
+  /** No auto-capitalise or autocorrect (URLs, tokens). */
+  plain?: boolean;
 }) {
   const c = useColors();
   return (
@@ -194,6 +200,9 @@ export function Field({
         placeholderTextColor={c.muted}
         keyboardType={keyboardType}
         multiline={multiline}
+        secureTextEntry={secure}
+        autoCapitalize={plain || secure ? 'none' : undefined}
+        autoCorrect={plain || secure ? false : undefined}
         style={[
           styles.input,
           {

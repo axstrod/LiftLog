@@ -2,7 +2,7 @@
 
 A gym tracker built around one idea: **never type a set, and a busy week doesn't end your progress.**
 
-Phases 1 and 2 (core logger and coach rules) are done, and Phase 3 (voice) has started. Camera rep counting and plate reading come next. The full spec is the [build prompt](https://claude.ai/artifact/NEj5n9wFHMREroHHteiuoe).
+Phases 1 and 2 (core logger and coach rules) are done, coach chat works with an optional server, and Phase 3 (voice) has started. The rep-counting and plate-reading logic is written and tested; the camera part comes next. The full spec is the [build prompt](https://claude.ai/artifact/NEj5n9wFHMREroHHteiuoe).
 
 ## Try it on your phone (about 5 minutes)
 
@@ -30,7 +30,8 @@ Phase 1 only uses libraries that are built into Expo Go, so no Xcode or Android 
 - **Progress:** weekly summary that leads with consistency, estimated 1RM changes, sets per muscle against the 10-set guide, bodyweight 7-day average, and a comeback card after missed days or a long break.
 - **Exercise history:** estimated 1RM and volume charts, heaviest set at each rep count, trend per week, every session.
 - **Personal records** shown in the workout summary (no pop-ups or badges).
-- **Coach hints:** first-set weight suggestion from last session (double progression), next-set adjustment when RPE is outside the plan's target, and a plateau card after 3+ weeks without a new best.
+- **Coach hints:** first-set weight suggestion from last session (double progression), next-set adjustment when RPE is outside the plan's target, a plateau card after 3+ weeks without a new best, and **coach notes** on Progress (what to try for each stalled lift, based on how hard your sets were; strength for your bodyweight).
+- **Ask the coach (optional):** chat that explains your numbers using Claude. Needs the small server in [`server/coach`](server/coach/README.md) with your own API key; replies that contain numbers the app didn't calculate are flagged.
 - **Say it:** type or dictate (keyboard mic) "100 for 8", "same again rpe 9", "undo" or "bench is taken" to log without the steppers.
 - **Your data:** stored on the phone (SQLite); free CSV and JSON export, and JSON import.
 
