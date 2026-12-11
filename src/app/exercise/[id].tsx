@@ -2,6 +2,7 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { getProfile, listExercises, listExerciseSets, listSessions, listBodyweight } from '@/data/db';
 import { currentBodyweight } from '@/domain/bodyweight';
+import { isStalled } from '@/domain/coach';
 import { bestE1rm, e1rm, relativeStrength, trendPerWeek, volumeLoad } from '@/domain/metrics';
 import { formatWeight } from '@/domain/units';
 import { useQuery } from '@/state/data';
@@ -75,6 +76,16 @@ export default function ExerciseDetail() {
         )}
         <Text variant="small">Estimated from sets of 1 to 10 reps. Real maxes can differ by 10% or more.</Text>
       </Card>
+
+      {isStalled(sets, f) && (
+        <Card>
+          <Text variant="heading">No new best in 3+ weeks</Text>
+          <Text variant="muted">
+            Plateaus are normal. Check sleep, food and recovery first. Then try a lighter week, or switch to a close variation for a few
+            weeks.
+          </Text>
+        </Card>
+      )}
 
       <Card>
         <Text variant="heading">Estimated 1RM by session</Text>

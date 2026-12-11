@@ -19,6 +19,7 @@ import {
   type StoredSet,
 } from '@/data/db';
 import { defaultRestSeconds } from '@/data/exercises';
+import { doubleProgression, rpeAdjustment, type Suggestion } from '@/domain/coach';
 import { calculatePlates } from '@/domain/plates';
 import { recordsForSession, type PersonalRecord } from '@/domain/records';
 import type { Exercise, SetType, Unit } from '@/domain/types';
@@ -26,12 +27,12 @@ import { formatWeight, fromDisplay, roundTo, toDisplay } from '@/domain/units';
 import { suggestSetType, WARMUP_THRESHOLD } from '@/domain/warmup';
 import { useQuery, useWrite } from '@/state/data';
 import { useRestTimer } from '@/state/rest-timer';
-import { useSessionUi } from '@/state/session-ui';
+import { useSessionUi, type Target } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Screen, Stepper, Text } from '@/ui/components';
 import { space, useColors } from '@/ui/theme';
 
 const EMPTY_LIST: string[] = [];
-const EMPTY_TARGETS: Record<string, { sets: number; repMin: number; repMax: number }> = {};
+const EMPTY_TARGETS: Record<string, Target> = {};
 const EMPTY_SWAPS: Record<string, string> = {};
 
 const TYPE_LABEL: Record<SetType, string> = {
@@ -260,7 +261,7 @@ function ExerciseCard({
   exercise: Exercise;
   sets: StoredSet[];
   last: StoredSet[];
-  target?: { sets: number; repMin: number; repMax: number };
+  target?: Target;
   swappedFrom?: string;
   substitutedFor: string | null;
   unit: Unit;
@@ -282,6 +283,12 @@ function ExerciseCard({
   const [rpe, setRpe] = useState<number | null>(null);
   const [showRpe, setShowRpe] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [nextTip, setNextTip] = useState<Suggestion | null>(null);
+  const incrementKg =
+    exercise.equipment === 'dumbbell' ? (unit === 'kg' ? 2 : fromDisplay(5, 'lb')) : unit === 'kg' ? 2.5 : fromDisplay(5, 'lb');
+  // Coach: double progression for the first set, from last session against the plan's rep range.
+  const progression = target && sets.length === 0 ? doubleProgression(last, target, incrementKg) : null;
+  const tip = nextTip ?? progression;
 
   const weightKg = fromDisplay(weight, unit);
   const isBarbell = exercise.equipment === 'barbell';
@@ -308,6 +315,11 @@ function ExerciseCard({
         if (auto !== s.setType) await updateSet(db, s.id, { setType: auto });
       }
     });
+    // Coach: RPE outside the plan's target range adjusts the next set (~2% per 0.5 RPE).
+    const tr = target?.targetRpe;
+    setNextTip(
+      rpeVal != null && tr != null ? rpeAdjustment(w, rpeVal, { low: tr - 1, high: tr }, unit === 'kg' ? 2.5 : fromDisplay(5, 'lb')) : null,
+    );
     setRpe(null);
     setType(null);
     await startRest(defaultRestSeconds(exercise));
@@ -343,6 +355,24 @@ function ExerciseCard({
         )}
       </Row>
 
+      {tip && tip.kind !== 'hold' && !finished && (
+        <Row style={{ backgroundColor: c.cardAlt, borderRadius: 10, padding: 10 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontWeight: '600' }}>
+              {tip.kind === 'increase' ? 'Go up' : 'Go down'} to {formatWeight(tip.weightKg, unit)}
+            </Text>
+            <Text variant="small">{tip.reason}</Text>
+          </View>
+          <Button
+            title="Use"
+            kind="secondary"
+            onPress={() => {
+              setWeight(roundTo(toDisplay(tip.weightKg, unit), 0.1));
+              setNextTip(null);
+            }}
+          />
+        </Row>
+      )}
       {last.length > 0 && (
         <Text variant="muted">
           Last time:{' '}
