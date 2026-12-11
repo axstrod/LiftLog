@@ -2,6 +2,7 @@
 
 Choices made where the spec was silent or where reality differed. Newest first.
 
+- **2026-12-11 · Coach notes for stalled lifts.** A lift trained in the last 4 weeks with no new best e1RM for 3 weeks gets one suggestion based on recent effort: average RIR ≤ 1 → one lighter week at ~90% of the recent top weight (app convention); RIR ≥ 3 → train closer to failure first; otherwise or RIR unknown → change the rep range. Strength-for-bodyweight is shown for barbell-style big lifts only (not dips or pull-ups, whose load already includes bodyweight).
 - **2026-12-11 · Plain SQL instead of Drizzle ORM.** The schema is small, and a thin `Db` interface lets the exact same storage code run in Jest via sql.js. Revisit if migrations get complex.
 - **2026-12-11 · No chart library yet.** `src/ui/mini-chart.tsx` draws simple bars with Views, so Phase 1 runs in Expo Go with no native modules. Replace with react-native-skia charts when the dev build arrives for the camera work.
 - **2026-12-11 · Plate calculator uses an exact search, not greedy.** Greedy fails with limited inventories (e.g. only two 20s). Ties prefer fewer plates, then heavier plates (25+15 over 20+20). Maths runs in 10 g units, matching calibrated-plate tolerance and absorbing lb↔kg rounding.

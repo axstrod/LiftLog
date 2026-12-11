@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { getProfile, listAllSets, listBodyweight, listExercises, listSessions } from '@/data/db';
-import { sevenDayAverage } from '@/domain/bodyweight';
+import { currentBodyweight, sevenDayAverage } from '@/domain/bodyweight';
+import { coachNotes } from '@/domain/coach-notes';
 import { comebackState } from '@/domain/comeback';
 import { WEEKLY_SET_TARGET, weeklySummary } from '@/domain/summary';
 import type { Muscle } from '@/domain/types';
@@ -38,6 +39,8 @@ export default function ProgressScreen() {
     now,
     done.map((s) => s.startedAt),
   );
+  const bwNow = sevenDayAverage(data.bw, now.slice(0, 10)) ?? currentBodyweight(data.bw);
+  const notes = coachNotes(now, data.sets, data.exercises, { formula: data.profile.e1rmFormula, bodyweightKg: bwNow });
   const muscles = (Object.entries(sum.setsPerMuscle) as [Muscle, number][]).sort((a, b) => b[1] - a[1]);
 
   // Bodyweight: one 7-day average per week for the last 12 weeks.
@@ -115,6 +118,28 @@ export default function ProgressScreen() {
         </Card>
       )}
 
+      {notes.stalled.length > 0 && (
+        <Card>
+          <Text variant="heading">Coach notes</Text>
+          {notes.stalled.map((l) => (
+            <Pressable
+              key={l.exerciseId}
+              onPress={() => router.push(`/exercise/${l.exerciseId}`)}
+              accessibilityRole="link"
+              style={{ gap: 2 }}>
+              <Text style={{ fontWeight: '600' }}>{l.name}: no new best in 3 weeks</Text>
+              <Text variant="muted">
+                {l.advice === 'deload'
+                  ? `Your recent sets averaged ${l.avgRir} reps in reserve, so you're already pushing hard. Try one lighter week around ${formatWeight(l.deloadKg!, unit)}, then build back up.`
+                  : l.advice === 'push_harder'
+                    ? `Your recent sets averaged ${l.avgRir} reps in reserve. Take a set or two closer to failure (1 to 2 in reserve) before changing anything else.`
+                    : 'Try a different rep range for 3 to 4 weeks (for example 8 to 10 instead of 4 to 6). Logging RPE helps the coach tell effort from fatigue.'}
+              </Text>
+            </Pressable>
+          ))}
+        </Card>
+      )}
+
       {muscles.length > 0 && (
         <Card>
           <Text variant="heading">Sets per muscle this week</Text>
@@ -138,6 +163,19 @@ export default function ProgressScreen() {
                 />
               </View>
             </View>
+          ))}
+        </Card>
+      )}
+
+      {notes.relativeStrength.length > 0 && (
+        <Card>
+          <Text variant="heading">Strength for your bodyweight</Text>
+          <Text variant="small">Best estimated 1RM divided by your 7-day average bodyweight.</Text>
+          {notes.relativeStrength.slice(0, 5).map((r) => (
+            <Row key={r.exerciseId} style={{ justifyContent: 'space-between', paddingVertical: 2 }}>
+              <Text style={{ flex: 1 }}>{r.name}</Text>
+              <Text style={{ fontWeight: '600' }}>{r.ratio.toFixed(2)}×</Text>
+            </Row>
           ))}
         </Card>
       )}
