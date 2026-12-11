@@ -1,0 +1,43 @@
+name: iOS IPA (unsigned, for sideloading)
+
+# Builds LiftLog.ipa without code signing. Sideloadly or AltStore re-signs it with your
+# Apple ID when you install it. Run it from the Actions tab ("Run workflow").
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate the native iOS project
+        run: npx expo prebuild --platform ios --no-install
+      - name: Drop the push-notification entitlement
+        # LiftLog only uses local notifications. Free Apple IDs can't sign push, so remove it.
+        run: /usr/libexec/PlistBuddy -c "Delete :aps-environment" ios/LiftLog/LiftLog.entitlements || true
+      - name: Install CocoaPods
+        working-directory: ios
+        run: pod install
+      - name: Build (Release, no signing)
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace LiftLog.xcworkspace -scheme LiftLog -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | tail -n 200
+      - name: Package LiftLog.ipa
+        run: |
+          mkdir -p out/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/LiftLog.app out/Payload/
+          cd out && zip -qry LiftLog.ipa Payload && ls -lh LiftLog.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiftLog-ipa
+          path: out/LiftLog.ipa
+          retention-days: 30
