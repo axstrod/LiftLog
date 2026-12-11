@@ -8,6 +8,7 @@ import { comebackState } from '@/domain/comeback';
 import { WEEKLY_SET_TARGET, weeklySummary } from '@/domain/summary';
 import type { Muscle } from '@/domain/types';
 import { formatWeight } from '@/domain/units';
+import { localDate } from '@/domain/metrics';
 import { useQuery } from '@/state/data';
 import { Button, Card, Row, Screen, Text } from '@/ui/components';
 import { MiniBars } from '@/ui/mini-chart';
@@ -39,14 +40,14 @@ export default function ProgressScreen() {
     now,
     done.map((s) => s.startedAt),
   );
-  const bwNow = sevenDayAverage(data.bw, now.slice(0, 10)) ?? currentBodyweight(data.bw);
+  const bwNow = sevenDayAverage(data.bw, localDate(now)) ?? currentBodyweight(data.bw);
   const notes = coachNotes(now, data.sets, data.exercises, { formula: data.profile.e1rmFormula, bodyweightKg: bwNow });
   const muscles = (Object.entries(sum.setsPerMuscle) as [Muscle, number][]).sort((a, b) => b[1] - a[1]);
 
   // Bodyweight: one 7-day average per week for the last 12 weeks.
   const bwWeeks: { label: string; v: number }[] = [];
   for (let w = 11; w >= 0; w--) {
-    const day = new Date(nowMs - w * 7 * 86_400_000).toISOString().slice(0, 10);
+    const day = localDate(new Date(nowMs - w * 7 * 86_400_000));
     const v = sevenDayAverage(data.bw, day);
     if (v != null) bwWeeks.push({ label: day.slice(5), v });
   }

@@ -18,6 +18,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --ci
+      - name: Tests in Pacific time (catches UTC-vs-local date bugs)
+        run: npm run test:pacific -- --ci
       - name: Coach server typecheck
         working-directory: server/coach
         run: npm ci && npm run typecheck

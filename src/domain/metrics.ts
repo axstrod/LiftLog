@@ -132,12 +132,20 @@ export function setsPerMuscle(sets: LoggedSet[], exercisesById: Record<string, E
   return out;
 }
 
-/** Monday (UTC) of the week containing `iso`, as YYYY-MM-DD. */
+/** The phone's local calendar date of a timestamp, as YYYY-MM-DD. */
+export function localDate(iso: string | Date): string {
+  const d = typeof iso === 'string' ? new Date(iso) : iso;
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Monday of the local week containing `iso`, as YYYY-MM-DD. Local, not UTC, so a
+ * Sunday-evening workout in California stays in that week.
+ */
 export function weekStart(iso: string): string {
   const d = new Date(iso);
-  const day = (d.getUTCDay() + 6) % 7; // Monday = 0
-  const monday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - day));
-  return monday.toISOString().slice(0, 10);
+  const day = (d.getDay() + 6) % 7; // Monday = 0
+  return localDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - day));
 }
 
 /**

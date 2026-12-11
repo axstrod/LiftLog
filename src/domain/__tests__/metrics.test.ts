@@ -130,9 +130,9 @@ describe('misc', () => {
     expect(relativeIntensity(90, 0)).toBeNull();
   });
   it('weekStart returns Monday', () => {
-    expect(weekStart('2026-12-10T23:00:00Z')).toBe('2026-12-07'); // Thursday
+    expect(weekStart('2026-12-10T12:00:00Z')).toBe('2026-12-07'); // Thursday
     expect(weekStart('2026-12-13T12:00:00Z')).toBe('2026-12-07'); // Sunday
-    expect(weekStart('2026-12-14T00:00:00Z')).toBe('2026-12-14'); // Monday
+    expect(weekStart('2026-12-14T12:00:00Z')).toBe('2026-12-14'); // Monday
   });
   it('trend per week from a steady +1 kg every 7 days', () => {
     const pts = [0, 1, 2, 3].map((i) => ({

@@ -8,6 +8,7 @@ import { coachNotes } from '@/domain/coach-notes';
 import { comebackState } from '@/domain/comeback';
 import { weeklySummary } from '@/domain/summary';
 import { askCoachServer, useCoachConfig } from '@/state/coach-config';
+import { localDate } from '@/domain/metrics';
 import { useQuery } from '@/state/data';
 import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
 import { useColors } from '@/ui/theme';
@@ -62,7 +63,7 @@ export default function CoachScreen() {
 
   const now = new Date(nowMs).toISOString();
   const done = data.sessions.filter((s) => s.endedAt);
-  const bw = sevenDayAverage(data.bw, now.slice(0, 10)) ?? currentBodyweight(data.bw);
+  const bw = sevenDayAverage(data.bw, localDate(now)) ?? currentBodyweight(data.bw);
   const cb = comebackState(
     now,
     done.map((s) => s.startedAt),

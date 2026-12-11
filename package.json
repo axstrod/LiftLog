@@ -54,6 +54,7 @@
     "web": "expo start --web",
     "lint": "eslint src",
     "test": "jest",
+    "test:pacific": "TZ=America/Los_Angeles jest",
     "typecheck": "tsc --noEmit",
     "format": "prettier --write \"src/**/*.{ts,tsx}\""
   },
