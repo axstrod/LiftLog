@@ -7,7 +7,8 @@ on:
 
 jobs:
   ipa:
-    runs-on: xcode-27
+    # The xcode-27 image never picked up the job on this repo; macos-26 is the standard free runner.
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
