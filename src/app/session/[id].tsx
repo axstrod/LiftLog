@@ -22,13 +22,14 @@ import { defaultRestSeconds } from '@/data/exercises';
 import { doubleProgression, rpeAdjustment, type Suggestion } from '@/domain/coach';
 import { calculatePlates } from '@/domain/plates';
 import { recordsForSession, type PersonalRecord } from '@/domain/records';
-import type { Exercise, SetType, Unit } from '@/domain/types';
+import type { CaptureMethod, Exercise, SetType, Unit } from '@/domain/types';
 import { formatWeight, fromDisplay, roundTo, toDisplay } from '@/domain/units';
 import { suggestSetType, WARMUP_THRESHOLD } from '@/domain/warmup';
 import { useQuery, useWrite } from '@/state/data';
 import { useRestTimer } from '@/state/rest-timer';
 import { useSessionUi, type Target } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Screen, Stepper, Text } from '@/ui/components';
+import { VoiceBar } from '@/ui/voice-bar';
 import { space, useColors } from '@/ui/theme';
 
 const EMPTY_LIST: string[] = [];
@@ -294,7 +295,7 @@ function ExerciseCard({
   const isBarbell = exercise.equipment === 'barbell';
   const plates = isBarbell && weightKg > 0 ? calculatePlates(weightKg, gym.barWeightKg + 2 * gym.collarWeightKg, gym.plates) : null;
 
-  const log = async (w: number, r: number, t: SetType | null, rpeVal: number | null) => {
+  const log = async (w: number, r: number, t: SetType | null, rpeVal: number | null, method: CaptureMethod = 'manual') => {
     const resolvedType = t ?? suggestSetType(w, sets);
     await write(async (db) => {
       await addSet(db, {
@@ -304,6 +305,7 @@ function ExerciseCard({
         reps: r,
         setType: resolvedType,
         rpe: rpeVal,
+        captureMethod: method,
         userTagged: t != null,
         substitutedForExerciseId: substitutedFor,
       });
@@ -320,6 +322,9 @@ function ExerciseCard({
     setNextTip(
       rpeVal != null && tr != null ? rpeAdjustment(w, rpeVal, { low: tr - 1, high: tr }, unit === 'kg' ? 2.5 : fromDisplay(5, 'lb')) : null,
     );
+    // Keep the steppers on what was just logged (voice and Repeat bypass them).
+    setWeight(roundTo(toDisplay(w, unit), 0.1));
+    setReps(r);
     setRpe(null);
     setType(null);
     await startRest(defaultRestSeconds(exercise));
@@ -413,6 +418,21 @@ function ExerciseCard({
         sets.length > 0 && <Text variant="small">Tap a set to edit it.</Text>
       ) : (
         <>
+          <VoiceBar
+            unit={unit}
+            handlers={{
+              onSet: async (kg, r, t, rpeVal) => log(kg ?? weightKg, r, t, rpeVal, 'voice'),
+              onRepeat: async (rpeVal) => {
+                const p = sets[sets.length - 1];
+                if (p) await log(p.weightKg, p.reps, p.userTagged ? p.setType : null, rpeVal, 'voice');
+              },
+              onUndo: async () => {
+                const p = sets[sets.length - 1];
+                if (p) await write((db) => deleteSet(db, p.id));
+              },
+              onSwap: () => router.push({ pathname: '/exercise-picker', params: { sessionId, swapFrom: exercise.id } }),
+            }}
+          />
           <Row style={{ alignItems: 'flex-end' }}>
             <Stepper label={`Weight (${unit})`} value={weight} onChange={setWeight} step={step} />
           </Row>
