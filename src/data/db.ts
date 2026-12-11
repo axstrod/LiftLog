@@ -8,6 +8,7 @@ import type { PlateStock } from '@/domain/plates';
 import { DEFAULT_KG_PLATES, DEFAULT_LB_PLATES } from '@/domain/plates';
 import { lbToKg } from '@/domain/units';
 import { SEED_EXERCISES } from './exercises';
+import { EXPORT_VERSION, type ExportBundle } from './export';
 
 export type BindValue = string | number | null;
 
@@ -414,4 +415,55 @@ export async function templateFromSession(db: Db, sessionId: string, name: strin
     repMax: Math.max(...ss.map((s) => s.reps)),
   }));
   return saveTemplate(db, name, exercises);
+}
+
+// ---------------------------------------------------------------------------
+// Export / import
+// ---------------------------------------------------------------------------
+
+export async function buildExport(db: Db): Promise<ExportBundle> {
+  return {
+    app: 'liftlog',
+    version: EXPORT_VERSION,
+    exportedAt: nowIso(),
+    sessions: await listSessions(db, 1_000_000),
+    sets: await listAllSets(db),
+    bodyweight: await listBodyweight(db),
+    customExercises: (await listExercises(db)).filter((e) => e.isCustom),
+    templates: await listTemplates(db),
+  };
+}
+
+/** Merge an export into the database. Existing rows with the same id are kept (import is safe to repeat). */
+export async function importBundle(db: Db, b: ExportBundle): Promise<{ sessions: number; sets: number }> {
+  for (const e of b.customExercises) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO exercise (id, name, equipment, primary_muscle, secondary_muscles, movement_pattern, uses_bodyweight, camera_supported, is_custom)
+       VALUES (?, ?, ?, ?, ?, ?, ?, 0, 1)`,
+      [e.id, e.name, e.equipment, e.primaryMuscle, JSON.stringify(e.secondaryMuscles), e.movementPattern, e.usesBodyweight ? 1 : 0],
+    );
+  }
+  for (const s of b.sessions) {
+    await db.runAsync(
+      'INSERT OR IGNORE INTO workout_session (id, template_id, started_at, ended_at, mode, notes) VALUES (?, ?, ?, ?, ?, ?)',
+      [s.id, s.templateId, s.startedAt, s.endedAt ?? s.startedAt, s.mode, s.notes],
+    );
+  }
+  for (const x of b.sets) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO set_entry (id, session_id, exercise_id, substituted_for_exercise_id, ord, set_type, weight_kg, reps, rpe, rir,
+        capture_method, notes, logged_at, user_tagged) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [x.id, x.sessionId, x.exerciseId, x.substitutedForExerciseId ?? null, x.order, x.setType, x.weightKg, x.reps, x.rpe ?? null,
+        x.rir ?? null, x.captureMethod, x.notes ?? null, x.loggedAt, x.userTagged ? 1 : 0],
+    );
+  }
+  for (const w of b.bodyweight) {
+    await db.runAsync('INSERT OR IGNORE INTO bodyweight_entry (id, date, weight_kg) VALUES (?, ?, ?)', [w.id, w.date, w.weightKg]);
+  }
+  for (const t of b.templates) {
+    await db.runAsync('INSERT OR IGNORE INTO template (id, name, structure, source_text, created_at) VALUES (?, ?, ?, ?, ?)', [
+      t.id, t.name, JSON.stringify(t.exercises), t.sourceText, nowIso(),
+    ]);
+  }
+  return { sessions: b.sessions.length, sets: b.sets.length };
 }
