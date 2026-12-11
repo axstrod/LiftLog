@@ -28,6 +28,7 @@ import type { CaptureMethod, Exercise, SetType, Unit } from '@/domain/types';
 import { formatWeight, fromDisplay, roundTo, toDisplay } from '@/domain/units';
 import { suggestSetType, WARMUP_THRESHOLD } from '@/domain/warmup';
 import { useDb, useQuery, useWrite } from '@/state/data';
+import { rescheduleComebackNudge } from '@/state/nudge';
 import { useRestTimer } from '@/state/rest-timer';
 import { useSessionUi, type Target } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Screen, Stepper, Text } from '@/ui/components';
@@ -176,6 +177,7 @@ export default function SessionScreen() {
             }
             await useRestTimer.getState().stop();
             await write((db) => endSession(db, id));
+            await rescheduleComebackNudge(db);
           }}
         />
       ) : (

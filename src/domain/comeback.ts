@@ -37,3 +37,26 @@ export function canNudge(nowIso: string, lastNudgeIso: string | null): boolean {
   if (!lastNudgeIso) return true;
   return Date.parse(nowIso) - Date.parse(lastNudgeIso) >= NUDGE_MIN_GAP_DAYS * DAY;
 }
+
+/** Usual days between sessions: median of the last few gaps (default 3). */
+export function usualGapDays(sessionStarts: string[]): number {
+  const sorted = [...sessionStarts].sort();
+  const gaps = sorted
+    .slice(-6)
+    .map((t, i, a) => (i === 0 ? null : (Date.parse(t) - Date.parse(a[i - 1])) / DAY))
+    .filter((g): g is number => g != null)
+    .sort((a, b) => a - b);
+  return gaps.length ? Math.max(1, Math.round(gaps[Math.floor(gaps.length / 2)])) : 3;
+}
+
+/**
+ * When to send the one "missed workout" nudge: the day the user would count as having
+ * missed (usual gap + 2 days after the last session), at `hour` local time. Rescheduled
+ * after every workout, so at most one is ever pending (and never more than one in 3 days).
+ */
+export function nextNudgeDate(sessionStarts: string[], lastEnd: Date, hour = 9): Date {
+  const days = Math.max(NUDGE_MIN_GAP_DAYS, usualGapDays(sessionStarts) + 2);
+  const d = new Date(lastEnd.getTime() + days * DAY);
+  d.setHours(hour, 0, 0, 0);
+  return d;
+}

@@ -83,6 +83,8 @@ const MIGRATIONS: string[] = [
   `,
   // v2: remember the planned exercises, swaps and targets of a workout so they survive an app restart
   `ALTER TABLE workout_session ADD COLUMN plan TEXT;`,
+  // v3: comeback reminders can be switched off
+  `ALTER TABLE user_profile ADD COLUMN nudges_on INTEGER NOT NULL DEFAULT 1;`,
 ];
 
 export async function migrate(db: Db): Promise<void> {
@@ -138,6 +140,7 @@ export interface Profile {
   experience: 'beginner' | 'intermediate' | 'advanced';
   goal: 'strength' | 'muscle' | 'general';
   e1rmFormula: 'epley' | 'brzycki';
+  nudgesOn: boolean;
 }
 
 export async function getProfile(db: Db): Promise<Profile> {
@@ -147,13 +150,15 @@ export async function getProfile(db: Db): Promise<Profile> {
     experience: Profile['experience'];
     goal: Profile['goal'];
     e1rm_formula: Profile['e1rmFormula'];
-  }>('SELECT name, unit_pref, experience, goal, e1rm_formula FROM user_profile LIMIT 1', []);
+    nudges_on: number;
+  }>('SELECT name, unit_pref, experience, goal, e1rm_formula, nudges_on FROM user_profile LIMIT 1', []);
   return {
     name: r?.name ?? '',
     unitPref: r?.unit_pref ?? 'kg',
     experience: r?.experience ?? 'intermediate',
     goal: r?.goal ?? 'muscle',
     e1rmFormula: r?.e1rm_formula ?? 'epley',
+    nudgesOn: (r?.nudges_on ?? 1) === 1,
   };
 }
 
@@ -164,9 +169,10 @@ export async function updateProfile(db: Db, p: Partial<Profile>): Promise<void> 
     experience: 'experience',
     goal: 'goal',
     e1rmFormula: 'e1rm_formula',
+    nudgesOn: 'nudges_on',
   };
-  for (const [k, v] of Object.entries(p) as [keyof Profile, string][]) {
-    await db.runAsync(`UPDATE user_profile SET ${cols[k]} = ?`, [v]);
+  for (const [k, v] of Object.entries(p) as [keyof Profile, string | boolean][]) {
+    await db.runAsync(`UPDATE user_profile SET ${cols[k]} = ?`, [typeof v === 'boolean' ? (v ? 1 : 0) : v]);
   }
 }
 

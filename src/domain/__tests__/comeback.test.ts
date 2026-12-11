@@ -1,4 +1,4 @@
-import { canNudge, comebackState } from '../comeback';
+import { canNudge, comebackState, nextNudgeDate, usualGapDays } from '../comeback';
 
 const d = (day: number) => new Date(Date.UTC(2026, 11, day, 10)).toISOString();
 
@@ -17,5 +17,20 @@ describe('comeback coach', () => {
     expect(canNudge(d(10), null)).toBe(true);
     expect(canNudge(d(10), d(8))).toBe(false);
     expect(canNudge(d(11), d(8))).toBe(true);
+  });
+});
+
+describe('nudge scheduling', () => {
+  it('usual gap is the median recent gap', () => {
+    expect(usualGapDays([d(1), d(3), d(5), d(8)])).toBe(2);
+    expect(usualGapDays([d(1)])).toBe(3);
+  });
+  it('nudges on the morning the user would count as missed, never sooner than 3 days', () => {
+    const last = new Date(2026, 11, 8, 18, 30);
+    const n = nextNudgeDate([d(2), d(4), d(6), d(8)], last);
+    expect(n.getDate()).toBe(12);
+    expect(n.getHours()).toBe(9);
+    const daily = nextNudgeDate([d(5), d(6), d(7), d(8)], last);
+    expect(daily.getDate()).toBe(11);
   });
 });

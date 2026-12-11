@@ -17,6 +17,7 @@ import {
 } from '@/data/db';
 import { parseExport, setsToCsv } from '@/data/export';
 import { useDb, useQuery, useWrite } from '@/state/data';
+import { cancelComebackNudge, rescheduleComebackNudge } from '@/state/nudge';
 import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
 
 async function shareText(name: string, text: string, mimeType: string) {
@@ -71,6 +72,12 @@ export default function SettingsScreen() {
             <Chip key={x} label={x[0].toUpperCase() + x.slice(1)} selected={data.experience === x} onPress={() => set({ experience: x })} />
           ))}
         </Row>
+        <Text variant="heading">Comeback reminders</Text>
+        <Row>
+          <Chip label="On" selected={data.nudgesOn} onPress={() => set({ nudgesOn: true }).then(() => rescheduleComebackNudge(db))} />
+          <Chip label="Off" selected={!data.nudgesOn} onPress={() => set({ nudgesOn: false }).then(cancelComebackNudge)} />
+        </Row>
+        <Text variant="small">One friendly reminder if you miss your usual rhythm. Never more than one every 3 days.</Text>
         <Text variant="heading">1RM estimate formula</Text>
         <Row>
           <Chip label="Epley" selected={data.e1rmFormula === 'epley'} onPress={() => set({ e1rmFormula: 'epley' })} />
