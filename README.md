@@ -25,7 +25,7 @@ Phase 1 only uses libraries that are built into Expo Go, so no Xcode or Android 
 - **Automatic warm-up tagging:** sets under 60% of your heaviest set are tagged warm-up and excluded from your stats (you can override).
 - **"Bench taken" swap:** swap any exercise for one with the same movement and muscles on different equipment; your sets and reps carry over.
 - **Plates:** per-side plates shown under the weight for barbell lifts; plate calculator with a warm-up ramp; edit your bar, collars and plate inventory (kg or lb).
-- **Programs:** paste a program as text ("Bench 3x5 @8") and it becomes saved workouts; or save any finished workout. A **20-minute version** of each workout for busy days.
+- **Programs:** paste a program as text ("Bench 3x5 @8") and it becomes saved workouts, or start from a full-body, upper/lower or push/pull/legs split; or save any finished workout. A **20-minute version** of each workout for busy days.
 - **Rest timer:** starts after every set (2 min compound, 90 s isolation), keeps running in the background with a notification.
 - **Progress:** weekly summary that leads with consistency, estimated 1RM changes, sets per muscle against the 10-set guide, bodyweight 7-day average, and a comeback card after missed days or a long break.
 - **Exercise history:** estimated 1RM and volume charts, heaviest set at each rep count, trend per week, every session.

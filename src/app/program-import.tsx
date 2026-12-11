@@ -2,8 +2,9 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { listExercises, saveTemplate } from '@/data/db';
 import { parseProgram } from '@/domain/program-parse';
+import { STARTER_PROGRAMS } from '@/domain/starter-programs';
 import { useQuery, useWrite } from '@/state/data';
-import { Button, Card, Field, Screen, Text } from '@/ui/components';
+import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
 import { useColors } from '@/ui/theme';
 
 const EXAMPLE = `Push
@@ -21,6 +22,7 @@ export default function ProgramImport() {
   const write = useWrite();
   const { data: exercises } = useQuery(listExercises);
   const [text, setText] = useState('');
+  const [starter, setStarter] = useState<string | null>(null);
   const days = useMemo(() => (exercises ? parseProgram(text, exercises) : []), [text, exercises]);
   const unmatched = days.flatMap((d) => d.items).filter((i) => !i.exerciseId);
   const names = Object.fromEntries((exercises ?? []).map((e) => [e.id, e.name]));
@@ -32,6 +34,21 @@ export default function ProgramImport() {
           'Paste your program. One exercise per line like "Bench 3x5" or "Rows 3x8-10 @8". Lines like "Day 1" or "Push" start a new workout.'
         }
       </Text>
+      <Text variant="small">Or start from a common split, then edit it below:</Text>
+      <Row style={{ flexWrap: 'wrap' }}>
+        {STARTER_PROGRAMS.map((p) => (
+          <Chip
+            key={p.id}
+            label={p.name}
+            selected={starter === p.id}
+            onPress={() => {
+              setStarter(p.id);
+              setText(p.text);
+            }}
+          />
+        ))}
+      </Row>
+      {starter && <Text variant="muted">{STARTER_PROGRAMS.find((p) => p.id === starter)!.forWho}</Text>}
       <Field label="Program" value={text} onChangeText={setText} placeholder={EXAMPLE} multiline />
       {days.map((d, i) => (
         <Card key={i}>
