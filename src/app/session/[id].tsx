@@ -1,5 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Pressable, View } from 'react-native';
 import {
   addSet,
@@ -7,12 +7,14 @@ import {
   deleteSet,
   endSession,
   getDefaultGym,
+  getSessionPlan,
   getProfile,
   lastSessionSets,
   listExercises,
   listExerciseSets,
   listSessions,
   listSessionSets,
+  saveSessionPlan,
   templateFromSession,
   updateSet,
   type Gym,
@@ -25,7 +27,7 @@ import { recordsForSession, type PersonalRecord } from '@/domain/records';
 import type { CaptureMethod, Exercise, SetType, Unit } from '@/domain/types';
 import { formatWeight, fromDisplay, roundTo, toDisplay } from '@/domain/units';
 import { suggestSetType, WARMUP_THRESHOLD } from '@/domain/warmup';
-import { useQuery, useWrite } from '@/state/data';
+import { useDb, useQuery, useWrite } from '@/state/data';
 import { useRestTimer } from '@/state/rest-timer';
 import { useSessionUi, type Target } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Screen, Stepper, Text } from '@/ui/components';
@@ -57,6 +59,17 @@ export default function SessionScreen() {
   const targets = useSessionUi((s) => s.targets[id] ?? EMPTY_TARGETS);
   const swappedFor = useSessionUi((s) => s.swappedFor[id] ?? EMPTY_SWAPS);
   const removeExercise = useSessionUi((s) => s.removeExercise);
+  const hydrate = useSessionUi((s) => s.hydrate);
+  const db = useDb();
+  const hasPlan = useSessionUi((s) => id in s.planned);
+
+  // Restore the plan after an app restart, then keep it saved as it changes.
+  useEffect(() => {
+    getSessionPlan(db, id).then((p) => p && hydrate(id, p));
+  }, [db, id, hydrate]);
+  useEffect(() => {
+    if (hasPlan) saveSessionPlan(db, id, { planned, swappedFor, targets }).catch(() => undefined);
+  }, [db, id, hasPlan, planned, swappedFor, targets]);
 
   const { data } = useQuery(
     async (db) => {
@@ -104,6 +117,7 @@ export default function SessionScreen() {
       <Stack.Screen
         options={{
           title: finished ? 'Workout summary' : data.session.mode === 'short' ? '20-minute workout' : 'Workout',
+          headerRight: finished ? undefined : () => <Elapsed since={data.session!.startedAt} />,
         }}
       />
       {finished && <Summary sessionId={id} sets={data.sets} records={data.records} exById={exById} unit={data.profile.unitPref} />}
@@ -527,4 +541,14 @@ function SetEditor({ set, unit, onDone }: { set: StoredSet; unit: Unit; onDone: 
       </Row>
     </View>
   );
+}
+
+function Elapsed({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(t);
+  }, []);
+  const mins = Math.max(0, Math.floor((now - Date.parse(since)) / 60000));
+  return <Text variant="muted">{mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${mins % 60} min`}</Text>;
 }

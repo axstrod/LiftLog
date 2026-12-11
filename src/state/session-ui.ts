@@ -18,6 +18,8 @@ interface SessionUi {
   addExercise: (sessionId: string, exerciseId: string) => void;
   removeExercise: (sessionId: string, exerciseId: string) => void;
   swap: (sessionId: string, fromId: string, toId: string) => void;
+  /** Restore a saved plan (after an app restart) without overwriting newer in-memory state. */
+  hydrate: (sessionId: string, plan: { planned: string[]; swappedFor: Record<string, string>; targets: Record<string, Target> }) => void;
   setPlan: (sessionId: string, items: ({ exerciseId: string } & Target)[]) => void;
 }
 
@@ -40,6 +42,16 @@ export const useSessionUi = create<SessionUi>((set) => ({
         targets: t ? { ...s.targets, [sid]: { ...(s.targets[sid] ?? {}), [to]: t } } : s.targets,
       };
     }),
+  hydrate: (sid, plan) =>
+    set((s) =>
+      s.planned[sid]
+        ? s
+        : {
+            planned: { ...s.planned, [sid]: plan.planned },
+            swappedFor: { ...s.swappedFor, [sid]: plan.swappedFor },
+            targets: { ...s.targets, [sid]: plan.targets },
+          },
+    ),
   setPlan: (sid, items) =>
     set((s) => ({
       planned: { ...s.planned, [sid]: items.map((i) => i.exerciseId) },

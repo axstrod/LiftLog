@@ -8,5 +8,7 @@ Choices made where the spec was silent or where reality differed. Newest first.
 - **2026-12-11 · Warm-up ramp (bar ×10, 40% ×5, 60% ×3, 80% ×2)** is an app convention, labelled as such.
 - **2026-12-11 · Personal records** are per rep count (1–10), best e1RM, and best session volume per exercise. A first-ever session sets no records.
 - **2026-12-11 · Comeback rules:** "missed" = 2+ days past the user's usual gap between sessions (median of recent gaps); "long break" = 14+ days, suggest ~90% loads. Max one nudge per 3 days. Notifications for nudges are not wired up yet; the Progress tab shows the card.
-- **2026-12-11 · Session plan state** (exercises added before any set is logged, swaps, template targets) lives in memory. Logged sets are always saved immediately; if the app is killed mid-workout, exercises with no sets yet need re-adding.
+- **2026-12-11 · Session plan state** (exercises added before any set is logged, swaps, template targets) lives in a Zustand store and is written through to `workout_session.plan` (migration v2), so it survives an app restart.
+- **2026-12-11 · Voice before speech recognition.** The Say-it bar parses text with the deterministic grammar in `src/domain/voice.ts`. In Expo Go it works with the keyboard's dictation mic. On-device speech recognition (e.g. expo-speech-recognition) needs a development build and is the next step.
+- **2026-12-11 · Coach RPE range.** A template's target RPE X is treated as the range X-1 to X for next-set load adjustments.
 - **2026-12-11 · Swap ranking:** same movement pattern and primary muscle; exercises you've done before first, then different equipment from the one that's taken.

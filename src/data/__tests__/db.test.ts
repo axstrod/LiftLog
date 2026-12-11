@@ -6,6 +6,7 @@ import {
   exerciseUsage,
   getActiveSession,
   getDefaultGym,
+  getSessionPlan,
   getProfile,
   lastSessionSets,
   listBodyweight,
@@ -14,6 +15,7 @@ import {
   listTemplates,
   logBodyweight,
   migrate,
+  saveSessionPlan,
   setUnit,
   startSession,
   templateFromSession,
@@ -115,4 +117,16 @@ it('builds a template from a session (working sets only)', async () => {
   await templateFromSession(db, s.id, 'Push A');
   const [t] = await listTemplates(db);
   expect(t.exercises).toEqual([{ exerciseId: 'bench_press', sets: 2, repMin: 6, repMax: 8 }]);
+});
+
+it('saves and restores a session plan (survives app restart)', async () => {
+  const s = await startSession(db);
+  expect(await getSessionPlan(db, s.id)).toBeNull();
+  const plan = {
+    planned: ['bench_press', 'db_row'],
+    swappedFor: { db_row: 'barbell_row' },
+    targets: { bench_press: { sets: 3, repMin: 5, repMax: 8, targetRpe: 8 } },
+  };
+  await saveSessionPlan(db, s.id, plan);
+  expect(await getSessionPlan(db, s.id)).toEqual(plan);
 });

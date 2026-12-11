@@ -2,7 +2,7 @@
 
 A gym tracker built around one idea: **never type a set, and a busy week doesn't end your progress.**
 
-Phase 1 (this code) is the core logger. Hands-free logging (camera rep counting, plate reading, voice) comes next. The full spec is the [build prompt](https://claude.ai/artifact/NEj5n9wFHMREroHHteiuoe).
+Phases 1 and 2 (core logger and coach rules) are done, and Phase 3 (voice) has started. Camera rep counting and plate reading come next. The full spec is the [build prompt](https://claude.ai/artifact/NEj5n9wFHMREroHHteiuoe).
 
 ## Try it on your phone (about 5 minutes)
 
@@ -30,12 +30,14 @@ Phase 1 only uses libraries that are built into Expo Go, so no Xcode or Android 
 - **Progress:** weekly summary that leads with consistency, estimated 1RM changes, sets per muscle against the 10-set guide, bodyweight 7-day average, and a comeback card after missed days or a long break.
 - **Exercise history:** estimated 1RM and volume charts, heaviest set at each rep count, trend per week, every session.
 - **Personal records** shown in the workout summary (no pop-ups or badges).
-- **Your data:** stored on the phone (SQLite); free CSV and JSON export.
+- **Coach hints:** first-set weight suggestion from last session (double progression), next-set adjustment when RPE is outside the plan's target, and a plateau card after 3+ weeks without a new best.
+- **Say it:** type or dictate (keyboard mic) "100 for 8", "same again rpe 9", "undo" or "bench is taken" to log without the steppers.
+- **Your data:** stored on the phone (SQLite); free CSV and JSON export, and JSON import.
 
 ## Development
 
 ```bash
-npm test          # 60+ unit tests (formulas, plate maths, storage, parser)
+npm test          # 100+ unit tests (formulas, plate maths, storage, program and voice parsers, coach rules)
 npm run typecheck
 npx eslint src
 ```

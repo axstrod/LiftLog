@@ -1,10 +1,21 @@
+import * as DocumentPicker from 'expo-document-picker';
 import { File, Paths } from 'expo-file-system';
 import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { buildExport, getProfile, listAllSets, listExercises, listSessions, setUnit, updateProfile, type Profile } from '@/data/db';
-import { setsToCsv } from '@/data/export';
+import {
+  buildExport,
+  getProfile,
+  importBundle,
+  listAllSets,
+  listExercises,
+  listSessions,
+  setUnit,
+  updateProfile,
+  type Profile,
+} from '@/data/db';
+import { parseExport, setsToCsv } from '@/data/export';
 import { useDb, useQuery, useWrite } from '@/state/data';
 import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
 
@@ -93,6 +104,21 @@ export default function SettingsScreen() {
           onPress={async () =>
             shareText(`liftlog-backup-${stamp}.json`, JSON.stringify(await buildExport(db), null, 2), 'application/json')
           }
+        />
+        <Button
+          title="Import backup (JSON)"
+          kind="secondary"
+          onPress={async () => {
+            const pick = await DocumentPicker.getDocumentAsync({ type: 'application/json', copyToCacheDirectory: true });
+            if (pick.canceled || !pick.assets?.[0]) return;
+            try {
+              const bundle = parseExport(await new File(pick.assets[0].uri).text());
+              const r = await write((d) => importBundle(d, bundle));
+              Alert.alert('Import finished', `${r.sessions} workouts and ${r.sets} sets checked. Anything you already had was kept.`);
+            } catch (e) {
+              Alert.alert('Could not import', e instanceof Error ? e.message : String(e));
+            }
+          }}
         />
       </Card>
     </Screen>

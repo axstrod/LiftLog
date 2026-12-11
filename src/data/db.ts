@@ -81,6 +81,8 @@ const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS idx_set_session ON set_entry(session_id, ord);
   CREATE INDEX IF NOT EXISTS idx_set_exercise ON set_entry(exercise_id, logged_at);
   `,
+  // v2: remember the planned exercises, swaps and targets of a workout so they survive an app restart
+  `ALTER TABLE workout_session ADD COLUMN plan TEXT;`,
 ];
 
 export async function migrate(db: Db): Promise<void> {
@@ -321,6 +323,22 @@ export async function startSession(db: Db, opts: { templateId?: string; mode?: S
     s.mode,
   ]);
   return s;
+}
+
+/** Planned exercises, swaps and targets for a session (see state/session-ui). */
+export interface SessionPlan {
+  planned: string[];
+  swappedFor: Record<string, string>;
+  targets: Record<string, { sets: number; repMin: number; repMax: number; targetRpe?: number | null }>;
+}
+
+export async function saveSessionPlan(db: Db, id: string, plan: SessionPlan): Promise<void> {
+  await db.runAsync('UPDATE workout_session SET plan = ? WHERE id = ?', [JSON.stringify(plan), id]);
+}
+
+export async function getSessionPlan(db: Db, id: string): Promise<SessionPlan | null> {
+  const r = await db.getFirstAsync<{ plan: string | null }>('SELECT plan FROM workout_session WHERE id = ?', [id]);
+  return r?.plan ? (JSON.parse(r.plan) as SessionPlan) : null;
 }
 
 export async function endSession(db: Db, id: string, at = nowIso()): Promise<void> {
