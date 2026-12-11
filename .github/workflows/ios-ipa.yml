@@ -10,7 +10,7 @@ jobs:
     # Intel image: the arm64 Mac runners were out of capacity (jobs never started) on 2026-12-11.
     # Switch to macos-26 (arm64) if this one queues too long.
     runs-on: macos-26-intel
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
