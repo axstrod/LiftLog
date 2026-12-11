@@ -18,3 +18,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test -- --ci
+      - name: Coach server typecheck
+        working-directory: server/coach
+        run: npm ci && npm run typecheck
