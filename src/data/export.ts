@@ -1,5 +1,4 @@
-import type { Exercise } from '@/domain/types';
-import type { BodyweightEntry } from '@/domain/types';
+import type { BodyweightEntry, Exercise } from '@/domain/types';
 import type { Session, StoredSet, Template } from './db';
 
 export const EXPORT_VERSION = 1;

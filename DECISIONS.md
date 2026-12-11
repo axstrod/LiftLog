@@ -1,0 +1,12 @@
+# Decisions
+
+Choices made where the spec was silent or where reality differed. Newest first.
+
+- **2026-12-11 · Plain SQL instead of Drizzle ORM.** The schema is small, and a thin `Db` interface lets the exact same storage code run in Jest via sql.js. Revisit if migrations get complex.
+- **2026-12-11 · No chart library yet.** `src/ui/mini-chart.tsx` draws simple bars with Views, so Phase 1 runs in Expo Go with no native modules. Replace with react-native-skia charts when the dev build arrives for the camera work.
+- **2026-12-11 · Plate calculator uses an exact search, not greedy.** Greedy fails with limited inventories (e.g. only two 20s). Ties prefer fewer plates, then heavier plates (25+15 over 20+20). Maths runs in 10 g units, matching calibrated-plate tolerance and absorbing lb↔kg rounding.
+- **2026-12-11 · Warm-up ramp (bar ×10, 40% ×5, 60% ×3, 80% ×2)** is an app convention, labelled as such.
+- **2026-12-11 · Personal records** are per rep count (1–10), best e1RM, and best session volume per exercise. A first-ever session sets no records.
+- **2026-12-11 · Comeback rules:** "missed" = 2+ days past the user's usual gap between sessions (median of recent gaps); "long break" = 14+ days, suggest ~90% loads. Max one nudge per 3 days. Notifications for nudges are not wired up yet; the Progress tab shows the card.
+- **2026-12-11 · Session plan state** (exercises added before any set is logged, swaps, template targets) lives in memory. Logged sets are always saved immediately; if the app is killed mid-workout, exercises with no sets yet need re-adding.
+- **2026-12-11 · Swap ranking:** same movement pattern and primary muscle; exercises you've done before first, then different equipment from the one that's taken.

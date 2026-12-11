@@ -1,56 +1,47 @@
-# Welcome to your Expo app 👋
+# LiftLog
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A gym tracker built around one idea: **never type a set, and a busy week doesn't end your progress.**
 
-## Get started
+Phase 1 (this code) is the core logger. Hands-free logging (camera rep counting, plate reading, voice) comes next. The full spec is the [build prompt](https://claude.ai/artifact/NEj5n9wFHMREroHHteiuoe).
 
-1. Install dependencies
+## Try it on your phone (about 5 minutes)
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need [Node.js](https://nodejs.org) (version 20 or newer) on your computer and the free **Expo Go** app on your phone (App Store or Google Play).
 
 ```bash
-npm run reset-project
+git clone https://github.com/axstrod/LiftLog.git
+cd LiftLog
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+A QR code appears in the terminal. On iPhone, scan it with the Camera app; on Android, scan it from inside Expo Go. Your phone and computer must be on the same Wi-Fi. If they can't connect, run `npx expo start --tunnel` instead.
 
-### Other setup steps
+Phase 1 only uses libraries that are built into Expo Go, so no Xcode or Android Studio is needed yet. The camera features in later phases will need a development build (`npx expo run:ios` / `run:android`, or `eas build --profile development`).
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## What works now
 
-## Learn more
+- **Logging:** start an empty workout or a saved one; weight and reps pre-filled from last time; one-tap **Repeat**; set types (warm-up, working, drop, to failure); optional RPE; tap a set to edit or delete it.
+- **Automatic warm-up tagging:** sets under 60% of your heaviest set are tagged warm-up and excluded from your stats (you can override).
+- **"Bench taken" swap:** swap any exercise for one with the same movement and muscles on different equipment; your sets and reps carry over.
+- **Plates:** per-side plates shown under the weight for barbell lifts; plate calculator with a warm-up ramp; edit your bar, collars and plate inventory (kg or lb).
+- **Programs:** paste a program as text ("Bench 3x5 @8") and it becomes saved workouts; or save any finished workout. A **20-minute version** of each workout for busy days.
+- **Rest timer:** starts after every set (2 min compound, 90 s isolation), keeps running in the background with a notification.
+- **Progress:** weekly summary that leads with consistency, estimated 1RM changes, sets per muscle against the 10-set guide, bodyweight 7-day average, and a comeback card after missed days or a long break.
+- **Exercise history:** estimated 1RM and volume charts, heaviest set at each rep count, trend per week, every session.
+- **Personal records** shown in the workout summary (no pop-ups or badges).
+- **Your data:** stored on the phone (SQLite); free CSV and JSON export.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Development
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npm test          # 60+ unit tests (formulas, plate maths, storage, parser)
+npm run typecheck
+npx eslint src
+```
 
-## Join the community
+- `src/domain/` – pure training logic. Every formula follows Part 3 of the spec. Don't add formulas that aren't in it.
+- `src/data/` – SQLite storage (`db.ts`), exercise library, export/import. Tests run the same code against sql.js.
+- `src/app/` – screens (Expo Router). `src/ui/` – shared components. `src/state/` – small Zustand stores.
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+All weights are stored in kilograms; pounds are display only. See `DECISIONS.md` for choices made where the spec was silent.

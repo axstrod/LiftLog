@@ -1,0 +1,87 @@
+import { File, Paths } from 'expo-file-system';
+import { router } from 'expo-router';
+import * as Sharing from 'expo-sharing';
+import { useState } from 'react';
+import { Alert } from 'react-native';
+import { buildExport, getProfile, listAllSets, listExercises, listSessions, setUnit, updateProfile, type Profile } from '@/data/db';
+import { setsToCsv } from '@/data/export';
+import { useDb, useQuery, useWrite } from '@/state/data';
+import { Button, Card, Chip, Field, Row, Screen, Text } from '@/ui/components';
+
+async function shareText(name: string, text: string, mimeType: string) {
+  const file = new File(Paths.cache, name);
+  file.write(text);
+  if (await Sharing.isAvailableAsync()) await Sharing.shareAsync(file.uri, { mimeType, dialogTitle: name });
+  else Alert.alert('Sharing is not available on this device');
+}
+
+export default function SettingsScreen() {
+  const db = useDb();
+  const write = useWrite();
+  const { data } = useQuery(getProfile);
+  const [name, setName] = useState<string | null>(null);
+  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  const set = (p: Partial<Profile>) => write((d) => updateProfile(d, p));
+  const stamp = new Date().toISOString().slice(0, 10);
+
+  return (
+    <Screen>
+      <Text variant="title">Settings</Text>
+
+      <Card>
+        <Field label="Name" value={name ?? data.name} onChangeText={setName} placeholder="Your name" />
+        {name != null && name !== data.name && <Button title="Save name" kind="secondary" onPress={() => set({ name })} />}
+      </Card>
+
+      <Card>
+        <Text variant="heading">Units</Text>
+        <Row>
+          <Chip label="Kilograms" selected={data.unitPref === 'kg'} onPress={() => write((d) => setUnit(d, 'kg'))} />
+          <Chip label="Pounds" selected={data.unitPref === 'lb'} onPress={() => write((d) => setUnit(d, 'lb'))} />
+        </Row>
+        <Text variant="small">Weights are stored exactly, so switching units never changes your data.</Text>
+      </Card>
+
+      <Card>
+        <Text variant="heading">Goal</Text>
+        <Row style={{ flexWrap: 'wrap' }}>
+          <Chip label="Build muscle" selected={data.goal === 'muscle'} onPress={() => set({ goal: 'muscle' })} />
+          <Chip label="Get stronger" selected={data.goal === 'strength'} onPress={() => set({ goal: 'strength' })} />
+          <Chip label="General fitness" selected={data.goal === 'general'} onPress={() => set({ goal: 'general' })} />
+        </Row>
+        <Text variant="heading">Experience</Text>
+        <Row style={{ flexWrap: 'wrap' }}>
+          {(['beginner', 'intermediate', 'advanced'] as const).map((x) => (
+            <Chip key={x} label={x[0].toUpperCase() + x.slice(1)} selected={data.experience === x} onPress={() => set({ experience: x })} />
+          ))}
+        </Row>
+        <Text variant="heading">1RM estimate formula</Text>
+        <Row>
+          <Chip label="Epley" selected={data.e1rmFormula === 'epley'} onPress={() => set({ e1rmFormula: 'epley' })} />
+          <Chip label="Brzycki" selected={data.e1rmFormula === 'brzycki'} onPress={() => set({ e1rmFormula: 'brzycki' })} />
+        </Row>
+      </Card>
+
+      <Card>
+        <Text variant="heading">Gym</Text>
+        <Button title="Bar and plates" kind="secondary" onPress={() => router.push('/gym')} />
+        <Button title="Plate calculator" kind="secondary" onPress={() => router.push('/plate-calculator')} />
+      </Card>
+
+      <Card>
+        <Text variant="heading">Your data</Text>
+        <Text variant="small">Everything stays on this phone. Exports are free, always.</Text>
+        <Button
+          title="Export sets (CSV)"
+          kind="secondary"
+          onPress={async () => shareText(`liftlog-sets-${stamp}.csv`, setsToCsv(await listAllSets(db), await listSessions(db, 1_000_000), await listExercises(db)), 'text/csv')}
+        />
+        <Button
+          title="Export full backup (JSON)"
+          kind="secondary"
+          onPress={async () => shareText(`liftlog-backup-${stamp}.json`, JSON.stringify(await buildExport(db), null, 2), 'application/json')}
+        />
+      </Card>
+    </Screen>
+  );
+}
