@@ -21,7 +21,12 @@ export default function ExerciseDetail() {
     }),
     [id],
   );
-  if (!data || !data.ex) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data || !data.ex)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const { ex, sets, profile } = data;
   const unit = profile.unitPref;
   const f = profile.e1rmFormula;
@@ -33,7 +38,12 @@ export default function ExerciseDetail() {
     .map((sid) => ({ sid, at: started[sid] ?? '', sets: sets.filter((s) => s.sessionId === sid) }))
     .sort((a, b) => a.at.localeCompare(b.at));
   const points = bySession
-    .map((g) => ({ date: g.at, e1: bestE1rm(g.sets, f, opts), vol: volumeLoad(g.sets, opts), top: Math.max(0, ...g.sets.filter((s) => s.setType !== 'warmup').map((s) => s.weightKg)) }))
+    .map((g) => ({
+      date: g.at,
+      e1: bestE1rm(g.sets, f, opts),
+      vol: volumeLoad(g.sets, opts),
+      top: Math.max(0, ...g.sets.filter((s) => s.setType !== 'warmup').map((s) => s.weightKg)),
+    }))
     .filter((p) => p.e1 != null) as { date: string; e1: number; vol: number; top: number }[];
   const recent = points.slice(-12);
   const best = bestE1rm(sets, f, opts);
@@ -57,7 +67,12 @@ export default function ExerciseDetail() {
         {best != null && data.bw != null && !ex.usesBodyweight && (
           <Text variant="muted">{relativeStrength(best, data.bw)!.toFixed(2)}× bodyweight</Text>
         )}
-        {trend != null && <Text variant="muted">Last 8 weeks: {trend >= 0 ? '+' : ''}{formatWeight(trend, unit)} per week</Text>}
+        {trend != null && (
+          <Text variant="muted">
+            Last 8 weeks: {trend >= 0 ? '+' : ''}
+            {formatWeight(trend, unit)} per week
+          </Text>
+        )}
         <Text variant="small">Estimated from sets of 1 to 10 reps. Real maxes can differ by 10% or more.</Text>
       </Card>
 
@@ -75,7 +90,9 @@ export default function ExerciseDetail() {
           <Text variant="heading">Heaviest sets</Text>
           {repMax.map((r) => (
             <Row key={r.reps} style={{ justifyContent: 'space-between' }}>
-              <Text>{r.reps} {r.reps === 1 ? 'rep' : 'reps'}</Text>
+              <Text>
+                {r.reps} {r.reps === 1 ? 'rep' : 'reps'}
+              </Text>
               <Text style={{ fontWeight: '600' }}>{fmt(r.kg)}</Text>
             </Row>
           ))}
@@ -88,11 +105,17 @@ export default function ExerciseDetail() {
           <Text style={{ fontWeight: '600' }}>{g.at ? label(g.at) : ''}</Text>
           <Text variant="muted">
             {g.sets
-              .map((s) => `${formatWeight(s.weightKg, unit, false)}×${s.reps}${s.setType === 'warmup' ? ' W' : ''}${s.rpe != null ? ` @${s.rpe}` : ''}`)
+              .map(
+                (s) =>
+                  `${formatWeight(s.weightKg, unit, false)}×${s.reps}${s.setType === 'warmup' ? ' W' : ''}${s.rpe != null ? ` @${s.rpe}` : ''}`,
+              )
               .join(', ')}
           </Text>
           {(() => {
-            const top = g.sets.filter((s) => s.setType !== 'warmup').map((s) => e1rm(s.weightKg, s.reps, f)).filter((v): v is number => v != null);
+            const top = g.sets
+              .filter((s) => s.setType !== 'warmup')
+              .map((s) => e1rm(s.weightKg, s.reps, f))
+              .filter((v): v is number => v != null);
             return top.length ? <Text variant="small">e1RM {fmt(Math.max(...top))}</Text> : null;
           })()}
         </Card>

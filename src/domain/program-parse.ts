@@ -63,8 +63,8 @@ const ALIASES: Record<string, string> = {
   'db bench': 'db_bench_press',
   'hip thrusts': 'hip_thrust',
   'split squats': 'bulgarian_split_squat',
-  'bulgarians': 'bulgarian_split_squat',
-  'lunges': 'walking_lunge',
+  bulgarians: 'bulgarian_split_squat',
+  lunges: 'walking_lunge',
 };
 
 const norm = (s: string) =>
@@ -110,7 +110,10 @@ export function parseProgram(text: string, library: Exercise[]): ParsedDay[] {
       current = { name: 'Day 1', items: [] };
       days.push(current);
     }
-    const name = line.slice(0, m.index).replace(/[:\-–,]+\s*$/, '').trim();
+    const name = line
+      .slice(0, m.index)
+      .replace(/[:\-–,]+\s*$/, '')
+      .trim();
     const sets = parseInt(m[1], 10);
     const a = parseInt(m[2], 10);
     const b = m[3] ? parseInt(m[3], 10) : a;

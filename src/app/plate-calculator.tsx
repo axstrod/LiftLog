@@ -13,12 +13,16 @@ export default function PlateCalculator() {
   const c = useColors();
   const { data } = useQuery(async (db) => ({ gym: await getDefaultGym(db), profile: await getProfile(db) }));
   const [target, setTarget] = useState(100);
-  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const unit = data.profile.unitPref;
   const bar = data.gym.barWeightKg + 2 * data.gym.collarWeightKg;
   const targetKg = fromDisplay(target, unit);
   const r = calculatePlates(targetKg, bar, data.gym.plates);
-
 
   return (
     <Screen>
@@ -51,19 +55,28 @@ export default function PlateCalculator() {
 }
 
 function Load({ load, title, unit }: { load: PlateLoad; title: string; unit: Unit }) {
-const c = useColors();
-const fmt = (kg: number) => formatWeight(kg, unit, false);
-return (
-  <Card>
-    <Text variant="muted">{title}</Text>
-    <Text variant="big">{formatWeight(load.totalKg, unit)}</Text>
-    <Text variant="heading">{load.perSide.length ? `Per side: ${load.perSide.map(fmt).join(' + ')}` : 'Empty bar'}</Text>
-    <Row style={{ alignItems: 'center', gap: 3, marginTop: 8 }}>
-      <View style={{ width: 40, height: 10, backgroundColor: c.muted, borderRadius: 2 }} />
-      {load.perSide.map((p, i) => (
-        <View key={i} style={{ width: 12, height: 40 + Math.min(100, p * (unit === 'kg' ? 4 : 1.8)), backgroundColor: c.accent, borderRadius: 3, opacity: 0.6 + 0.4 * (1 - i / Math.max(1, load.perSide.length)) }} />
-      ))}
-    </Row>
-  </Card>
-);
+  const c = useColors();
+  const fmt = (kg: number) => formatWeight(kg, unit, false);
+  return (
+    <Card>
+      <Text variant="muted">{title}</Text>
+      <Text variant="big">{formatWeight(load.totalKg, unit)}</Text>
+      <Text variant="heading">{load.perSide.length ? `Per side: ${load.perSide.map(fmt).join(' + ')}` : 'Empty bar'}</Text>
+      <Row style={{ alignItems: 'center', gap: 3, marginTop: 8 }}>
+        <View style={{ width: 40, height: 10, backgroundColor: c.muted, borderRadius: 2 }} />
+        {load.perSide.map((p, i) => (
+          <View
+            key={i}
+            style={{
+              width: 12,
+              height: 40 + Math.min(100, p * (unit === 'kg' ? 4 : 1.8)),
+              backgroundColor: c.accent,
+              borderRadius: 3,
+              opacity: 0.6 + 0.4 * (1 - i / Math.max(1, load.perSide.length)),
+            }}
+          />
+        ))}
+      </Row>
+    </Card>
+  );
 }

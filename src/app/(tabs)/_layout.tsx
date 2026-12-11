@@ -10,7 +10,12 @@ const icon = (glyph: string) =>
 export default function TabLayout() {
   const c = useColors();
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: c.accent, tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.border } }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: c.accent,
+        tabBarStyle: { backgroundColor: c.bg, borderTopColor: c.border },
+      }}>
       <Tabs.Screen name="index" options={{ title: 'Train', tabBarIcon: icon('▶') }} />
       <Tabs.Screen name="history" options={{ title: 'History', tabBarIcon: icon('≡') }} />
       <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: icon('↗') }} />

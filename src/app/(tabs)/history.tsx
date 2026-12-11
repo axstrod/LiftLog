@@ -12,7 +12,12 @@ export default function HistoryScreen() {
     exercises: await listExercises(db),
     profile: await getProfile(db),
   }));
-  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const exName = Object.fromEntries(data.exercises.map((e) => [e.id, e.name]));
   return (
     <Screen>
@@ -35,7 +40,9 @@ export default function HistoryScreen() {
                 {working.length} working sets · {formatWeight(volume, data.profile.unitPref)}
                 {mins != null ? ` · ${mins} min` : ''}
               </Text>
-              <Text variant="small" numberOfLines={2}>{exIds.map((id) => exName[id] ?? id).join(', ')}</Text>
+              <Text variant="small" numberOfLines={2}>
+                {exIds.map((id) => exName[id] ?? id).join(', ')}
+              </Text>
             </Card>
           </Pressable>
         );

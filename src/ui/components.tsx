@@ -30,7 +30,17 @@ export function Screen({ children, scroll = true }: { children: ReactNode; scrol
 
 type Variant = 'title' | 'heading' | 'body' | 'muted' | 'big' | 'small';
 
-export function Text({ children, variant = 'body', style, ...rest }: { children: ReactNode; variant?: Variant; style?: StyleProp<TextStyle>; numberOfLines?: number }) {
+export function Text({
+  children,
+  variant = 'body',
+  style,
+  ...rest
+}: {
+  children: ReactNode;
+  variant?: Variant;
+  style?: StyleProp<TextStyle>;
+  numberOfLines?: number;
+}) {
   const c = useColors();
   const v: Record<Variant, TextStyle> = {
     title: { fontSize: 28, fontWeight: '700', color: c.text },
@@ -77,7 +87,15 @@ export function Button({
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
-        { minHeight: TAP, borderRadius: radius, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.lg, opacity: disabled ? 0.4 : pressed ? 0.75 : 1 },
+        {
+          minHeight: TAP,
+          borderRadius: radius,
+          backgroundColor: bg,
+          alignItems: 'center',
+          justifyContent: 'center',
+          paddingHorizontal: space.lg,
+          opacity: disabled ? 0.4 : pressed ? 0.75 : 1,
+        },
         style,
       ]}>
       <RNText style={{ color: fg, fontSize: 16, fontWeight: '600' }}>{title}</RNText>
@@ -96,14 +114,34 @@ export function Chip({ label, selected, onPress }: { label: string; selected?: b
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      style={{ paddingHorizontal: space.md, minHeight: 40, justifyContent: 'center', borderRadius: 20, backgroundColor: selected ? c.accent : c.cardAlt }}>
+      style={{
+        paddingHorizontal: space.md,
+        minHeight: 40,
+        justifyContent: 'center',
+        borderRadius: 20,
+        backgroundColor: selected ? c.accent : c.cardAlt,
+      }}>
       <RNText style={{ color: selected ? c.accentText : c.text, fontWeight: '600' }}>{label}</RNText>
     </Pressable>
   );
 }
 
 /** Number field with big -/+ buttons. `step` is in display units. */
-export function Stepper({ label, value, onChange, step, min = 0, decimals = 1 }: { label: string; value: number; onChange: (v: number) => void; step: number; min?: number; decimals?: number }) {
+export function Stepper({
+  label,
+  value,
+  onChange,
+  step,
+  min = 0,
+  decimals = 1,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+  step: number;
+  min?: number;
+  decimals?: number;
+}) {
   const c = useColors();
   const fmt = (v: number) => (Number.isInteger(v) ? String(v) : v.toFixed(decimals));
   const bump = (d: number) => onChange(Math.max(min, Math.round((value + d) * 1000) / 1000));
@@ -129,7 +167,21 @@ export function Stepper({ label, value, onChange, step, min = 0, decimals = 1 }:
   );
 }
 
-export function Field({ label, value, onChangeText, placeholder, keyboardType, multiline }: { label: string; value: string; onChangeText: (t: string) => void; placeholder?: string; keyboardType?: 'default' | 'decimal-pad'; multiline?: boolean }) {
+export function Field({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  keyboardType,
+  multiline,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder?: string;
+  keyboardType?: 'default' | 'decimal-pad';
+  multiline?: boolean;
+}) {
   const c = useColors();
   return (
     <View style={{ gap: space.xs }}>
@@ -142,12 +194,37 @@ export function Field({ label, value, onChangeText, placeholder, keyboardType, m
         placeholderTextColor={c.muted}
         keyboardType={keyboardType}
         multiline={multiline}
-        style={[styles.input, { color: c.text, backgroundColor: c.bg, borderColor: c.border, textAlign: 'left', minHeight: multiline ? 120 : TAP, textAlignVertical: multiline ? 'top' : 'center' }]}
+        style={[
+          styles.input,
+          {
+            flex: undefined,
+            flexBasis: undefined,
+            color: c.text,
+            backgroundColor: c.bg,
+            borderColor: c.border,
+            textAlign: 'left',
+            fontSize: 17,
+            fontWeight: '400',
+            minHeight: multiline ? 120 : TAP,
+            textAlignVertical: multiline ? 'top' : 'center',
+          },
+        ]}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  input: { flex: 1, minHeight: TAP, borderWidth: 1, borderRadius: radius, paddingHorizontal: space.md, fontSize: 20, fontWeight: '600', textAlign: 'center' },
+  input: {
+    flex: 1,
+    flexBasis: 0,
+    minWidth: 0,
+    minHeight: TAP,
+    borderWidth: 1,
+    borderRadius: radius,
+    paddingHorizontal: space.md,
+    fontSize: 20,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
 });

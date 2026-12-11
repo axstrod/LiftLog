@@ -19,7 +19,7 @@ export function useWrite() {
   const db = useDb();
   const bump = useDataVersion((s) => s.bump);
   return useCallback(
-    async <T,>(fn: (db: Db) => Promise<T>): Promise<T> => {
+    async <T>(fn: (db: Db) => Promise<T>): Promise<T> => {
       const r = await fn(db);
       bump();
       return r;

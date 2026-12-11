@@ -100,18 +100,29 @@ async function seed(db: Db): Promise<void> {
     await db.runAsync(
       `INSERT OR IGNORE INTO exercise (id, name, equipment, primary_muscle, secondary_muscles, movement_pattern,
         uses_bodyweight, camera_supported, is_custom) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0)`,
-      [e.id, e.name, e.equipment, e.primaryMuscle, JSON.stringify(e.secondaryMuscles), e.movementPattern,
-        e.usesBodyweight ? 1 : 0, e.cameraSupported ? 1 : 0],
+      [
+        e.id,
+        e.name,
+        e.equipment,
+        e.primaryMuscle,
+        JSON.stringify(e.secondaryMuscles),
+        e.movementPattern,
+        e.usesBodyweight ? 1 : 0,
+        e.cameraSupported ? 1 : 0,
+      ],
     );
   }
   const profile = await db.getFirstAsync<{ id: string }>('SELECT id FROM user_profile LIMIT 1', []);
   if (!profile) await db.runAsync('INSERT INTO user_profile (id) VALUES (?)', ['me']);
   const gym = await db.getFirstAsync<{ id: string }>('SELECT id FROM gym_profile LIMIT 1', []);
   if (!gym) {
-    await db.runAsync(
-      'INSERT INTO gym_profile (id, name, bar_weight_kg, collar_weight_kg, plates, is_default) VALUES (?, ?, ?, ?, ?, 1)',
-      ['default', 'My gym', 20, 0, JSON.stringify(DEFAULT_KG_PLATES)],
-    );
+    await db.runAsync('INSERT INTO gym_profile (id, name, bar_weight_kg, collar_weight_kg, plates, is_default) VALUES (?, ?, ?, ?, ?, 1)', [
+      'default',
+      'My gym',
+      20,
+      0,
+      JSON.stringify(DEFAULT_KG_PLATES),
+    ]);
   }
 }
 
@@ -128,10 +139,13 @@ export interface Profile {
 }
 
 export async function getProfile(db: Db): Promise<Profile> {
-  const r = await db.getFirstAsync<{ name: string; unit_pref: Unit; experience: Profile['experience']; goal: Profile['goal']; e1rm_formula: Profile['e1rmFormula'] }>(
-    'SELECT name, unit_pref, experience, goal, e1rm_formula FROM user_profile LIMIT 1',
-    [],
-  );
+  const r = await db.getFirstAsync<{
+    name: string;
+    unit_pref: Unit;
+    experience: Profile['experience'];
+    goal: Profile['goal'];
+    e1rm_formula: Profile['e1rmFormula'];
+  }>('SELECT name, unit_pref, experience, goal, e1rm_formula FROM user_profile LIMIT 1', []);
   return {
     name: r?.name ?? '',
     unitPref: r?.unit_pref ?? 'kg',
@@ -143,7 +157,11 @@ export async function getProfile(db: Db): Promise<Profile> {
 
 export async function updateProfile(db: Db, p: Partial<Profile>): Promise<void> {
   const cols: Record<keyof Profile, string> = {
-    name: 'name', unitPref: 'unit_pref', experience: 'experience', goal: 'goal', e1rmFormula: 'e1rm_formula',
+    name: 'name',
+    unitPref: 'unit_pref',
+    experience: 'experience',
+    goal: 'goal',
+    e1rmFormula: 'e1rm_formula',
   };
   for (const [k, v] of Object.entries(p) as [keyof Profile, string][]) {
     await db.runAsync(`UPDATE user_profile SET ${cols[k]} = ?`, [v]);
@@ -193,15 +211,27 @@ export async function updateGym(db: Db, id: string, g: Partial<Omit<Gym, 'id'>>)
 // ---------------------------------------------------------------------------
 
 interface ExerciseRow {
-  id: string; name: string; equipment: Exercise['equipment']; primary_muscle: Exercise['primaryMuscle'];
-  secondary_muscles: string; movement_pattern: Exercise['movementPattern']; uses_bodyweight: number;
-  camera_supported: number; is_custom: number;
+  id: string;
+  name: string;
+  equipment: Exercise['equipment'];
+  primary_muscle: Exercise['primaryMuscle'];
+  secondary_muscles: string;
+  movement_pattern: Exercise['movementPattern'];
+  uses_bodyweight: number;
+  camera_supported: number;
+  is_custom: number;
 }
 
 const toExercise = (r: ExerciseRow): Exercise => ({
-  id: r.id, name: r.name, equipment: r.equipment, primaryMuscle: r.primary_muscle,
-  secondaryMuscles: JSON.parse(r.secondary_muscles), movementPattern: r.movement_pattern,
-  usesBodyweight: !!r.uses_bodyweight, cameraSupported: !!r.camera_supported, isCustom: !!r.is_custom,
+  id: r.id,
+  name: r.name,
+  equipment: r.equipment,
+  primaryMuscle: r.primary_muscle,
+  secondaryMuscles: JSON.parse(r.secondary_muscles),
+  movementPattern: r.movement_pattern,
+  usesBodyweight: !!r.uses_bodyweight,
+  cameraSupported: !!r.camera_supported,
+  isCustom: !!r.is_custom,
 });
 
 export async function listExercises(db: Db): Promise<Exercise[]> {
@@ -256,13 +286,40 @@ export interface Session {
   notes: string | null;
 }
 
-interface SessionRow { id: string; template_id: string | null; started_at: string; ended_at: string | null; mode: Session['mode']; notes: string | null }
-const toSession = (r: SessionRow): Session => ({ id: r.id, templateId: r.template_id, startedAt: r.started_at, endedAt: r.ended_at, mode: r.mode, notes: r.notes });
+interface SessionRow {
+  id: string;
+  template_id: string | null;
+  started_at: string;
+  ended_at: string | null;
+  mode: Session['mode'];
+  notes: string | null;
+}
+const toSession = (r: SessionRow): Session => ({
+  id: r.id,
+  templateId: r.template_id,
+  startedAt: r.started_at,
+  endedAt: r.ended_at,
+  mode: r.mode,
+  notes: r.notes,
+});
 
 export async function startSession(db: Db, opts: { templateId?: string; mode?: Session['mode']; at?: string } = {}): Promise<Session> {
-  const s: Session = { id: uuid(), templateId: opts.templateId ?? null, startedAt: opts.at ?? nowIso(), endedAt: null, mode: opts.mode ?? 'normal', notes: null };
+  const s: Session = {
+    id: uuid(),
+    templateId: opts.templateId ?? null,
+    startedAt: opts.at ?? nowIso(),
+    endedAt: null,
+    mode: opts.mode ?? 'normal',
+    notes: null,
+  };
   const gym = await getDefaultGym(db);
-  await db.runAsync('INSERT INTO workout_session (id, gym_id, template_id, started_at, mode) VALUES (?, ?, ?, ?, ?)', [s.id, gym.id, s.templateId, s.startedAt, s.mode]);
+  await db.runAsync('INSERT INTO workout_session (id, gym_id, template_id, started_at, mode) VALUES (?, ?, ?, ?, ?)', [
+    s.id,
+    gym.id,
+    s.templateId,
+    s.startedAt,
+    s.mode,
+  ]);
   return s;
 }
 
@@ -285,17 +342,39 @@ export async function listSessions(db: Db, limit = 50): Promise<Session[]> {
 }
 
 interface SetRow {
-  id: string; session_id: string; exercise_id: string; substituted_for_exercise_id: string | null; ord: number;
-  set_type: SetType; weight_kg: number; reps: number; rpe: number | null; rir: number | null;
-  capture_method: CaptureMethod; notes: string | null; logged_at: string; user_tagged: number;
+  id: string;
+  session_id: string;
+  exercise_id: string;
+  substituted_for_exercise_id: string | null;
+  ord: number;
+  set_type: SetType;
+  weight_kg: number;
+  reps: number;
+  rpe: number | null;
+  rir: number | null;
+  capture_method: CaptureMethod;
+  notes: string | null;
+  logged_at: string;
+  user_tagged: number;
 }
 
 export type StoredSet = LoggedSet & { userTagged: boolean };
 
 const toSet = (r: SetRow): StoredSet => ({
-  id: r.id, sessionId: r.session_id, exerciseId: r.exercise_id, substitutedForExerciseId: r.substituted_for_exercise_id,
-  order: r.ord, setType: r.set_type, weightKg: r.weight_kg, reps: r.reps, rpe: r.rpe, rir: r.rir,
-  captureMethod: r.capture_method, notes: r.notes, loggedAt: r.logged_at, userTagged: !!r.user_tagged,
+  id: r.id,
+  sessionId: r.session_id,
+  exerciseId: r.exercise_id,
+  substitutedForExerciseId: r.substituted_for_exercise_id,
+  order: r.ord,
+  setType: r.set_type,
+  weightKg: r.weight_kg,
+  reps: r.reps,
+  rpe: r.rpe,
+  rir: r.rir,
+  captureMethod: r.capture_method,
+  notes: r.notes,
+  loggedAt: r.logged_at,
+  userTagged: !!r.user_tagged,
 });
 
 export interface NewSet {
@@ -316,16 +395,40 @@ export interface NewSet {
 export async function addSet(db: Db, s: NewSet): Promise<StoredSet> {
   const ordRow = await db.getFirstAsync<{ m: number | null }>('SELECT MAX(ord) AS m FROM set_entry WHERE session_id = ?', [s.sessionId]);
   const row: SetRow = {
-    id: uuid(), session_id: s.sessionId, exercise_id: s.exerciseId, substituted_for_exercise_id: s.substitutedForExerciseId ?? null,
-    ord: (ordRow?.m ?? 0) + 1, set_type: s.setType ?? 'working', weight_kg: s.weightKg, reps: s.reps,
-    rpe: s.rpe ?? null, rir: s.rir ?? null, capture_method: s.captureMethod ?? 'manual', notes: s.notes ?? null,
-    logged_at: s.at ?? nowIso(), user_tagged: s.userTagged ? 1 : 0,
+    id: uuid(),
+    session_id: s.sessionId,
+    exercise_id: s.exerciseId,
+    substituted_for_exercise_id: s.substitutedForExerciseId ?? null,
+    ord: (ordRow?.m ?? 0) + 1,
+    set_type: s.setType ?? 'working',
+    weight_kg: s.weightKg,
+    reps: s.reps,
+    rpe: s.rpe ?? null,
+    rir: s.rir ?? null,
+    capture_method: s.captureMethod ?? 'manual',
+    notes: s.notes ?? null,
+    logged_at: s.at ?? nowIso(),
+    user_tagged: s.userTagged ? 1 : 0,
   };
   await db.runAsync(
     `INSERT INTO set_entry (id, session_id, exercise_id, substituted_for_exercise_id, ord, set_type, weight_kg, reps, rpe, rir,
       capture_method, notes, logged_at, user_tagged) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [row.id, row.session_id, row.exercise_id, row.substituted_for_exercise_id, row.ord, row.set_type, row.weight_kg, row.reps,
-      row.rpe, row.rir, row.capture_method, row.notes, row.logged_at, row.user_tagged],
+    [
+      row.id,
+      row.session_id,
+      row.exercise_id,
+      row.substituted_for_exercise_id,
+      row.ord,
+      row.set_type,
+      row.weight_kg,
+      row.reps,
+      row.rpe,
+      row.rir,
+      row.capture_method,
+      row.notes,
+      row.logged_at,
+      row.user_tagged,
+    ],
   );
   return toSet(row);
 }
@@ -335,7 +438,15 @@ export async function updateSet(
   id: string,
   p: Partial<Pick<StoredSet, 'weightKg' | 'reps' | 'setType' | 'rpe' | 'rir' | 'notes' | 'userTagged'>>,
 ): Promise<void> {
-  const map: Record<string, string> = { weightKg: 'weight_kg', reps: 'reps', setType: 'set_type', rpe: 'rpe', rir: 'rir', notes: 'notes', userTagged: 'user_tagged' };
+  const map: Record<string, string> = {
+    weightKg: 'weight_kg',
+    reps: 'reps',
+    setType: 'set_type',
+    rpe: 'rpe',
+    rir: 'rir',
+    notes: 'notes',
+    userTagged: 'user_tagged',
+  };
   for (const [k, v] of Object.entries(p)) {
     const val = typeof v === 'boolean' ? (v ? 1 : 0) : (v as BindValue);
     await db.runAsync(`UPDATE set_entry SET ${map[k]} = ? WHERE id = ?`, [val, id]);
@@ -366,7 +477,12 @@ export async function lastSessionSets(db: Db, exerciseId: string, excludeSession
     [exerciseId, excludeSessionId ?? ''],
   );
   if (!r) return [];
-  return (await db.getAllAsync<SetRow>('SELECT * FROM set_entry WHERE session_id = ? AND exercise_id = ? ORDER BY ord', [r.session_id, exerciseId])).map(toSet);
+  return (
+    await db.getAllAsync<SetRow>('SELECT * FROM set_entry WHERE session_id = ? AND exercise_id = ? ORDER BY ord', [
+      r.session_id,
+      exerciseId,
+    ])
+  ).map(toSet);
 }
 
 // ---------------------------------------------------------------------------
@@ -388,14 +504,28 @@ export interface Template {
   sourceText: string | null;
 }
 
-export async function saveTemplate(db: Db, name: string, exercises: TemplateExercise[], sourceText: string | null = null): Promise<Template> {
+export async function saveTemplate(
+  db: Db,
+  name: string,
+  exercises: TemplateExercise[],
+  sourceText: string | null = null,
+): Promise<Template> {
   const t: Template = { id: uuid(), name, exercises, sourceText };
-  await db.runAsync('INSERT INTO template (id, name, structure, source_text, created_at) VALUES (?, ?, ?, ?, ?)', [t.id, name, JSON.stringify(exercises), sourceText, nowIso()]);
+  await db.runAsync('INSERT INTO template (id, name, structure, source_text, created_at) VALUES (?, ?, ?, ?, ?)', [
+    t.id,
+    name,
+    JSON.stringify(exercises),
+    sourceText,
+    nowIso(),
+  ]);
   return t;
 }
 
 export async function listTemplates(db: Db): Promise<Template[]> {
-  const rows = await db.getAllAsync<{ id: string; name: string; structure: string; source_text: string | null }>('SELECT * FROM template ORDER BY created_at DESC', []);
+  const rows = await db.getAllAsync<{ id: string; name: string; structure: string; source_text: string | null }>(
+    'SELECT * FROM template ORDER BY created_at DESC',
+    [],
+  );
   return rows.map((r) => ({ id: r.id, name: r.name, exercises: JSON.parse(r.structure), sourceText: r.source_text }));
 }
 
@@ -453,8 +583,22 @@ export async function importBundle(db: Db, b: ExportBundle): Promise<{ sessions:
     await db.runAsync(
       `INSERT OR IGNORE INTO set_entry (id, session_id, exercise_id, substituted_for_exercise_id, ord, set_type, weight_kg, reps, rpe, rir,
         capture_method, notes, logged_at, user_tagged) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [x.id, x.sessionId, x.exerciseId, x.substitutedForExerciseId ?? null, x.order, x.setType, x.weightKg, x.reps, x.rpe ?? null,
-        x.rir ?? null, x.captureMethod, x.notes ?? null, x.loggedAt, x.userTagged ? 1 : 0],
+      [
+        x.id,
+        x.sessionId,
+        x.exerciseId,
+        x.substitutedForExerciseId ?? null,
+        x.order,
+        x.setType,
+        x.weightKg,
+        x.reps,
+        x.rpe ?? null,
+        x.rir ?? null,
+        x.captureMethod,
+        x.notes ?? null,
+        x.loggedAt,
+        x.userTagged ? 1 : 0,
+      ],
     );
   }
   for (const w of b.bodyweight) {
@@ -462,7 +606,11 @@ export async function importBundle(db: Db, b: ExportBundle): Promise<{ sessions:
   }
   for (const t of b.templates) {
     await db.runAsync('INSERT OR IGNORE INTO template (id, name, structure, source_text, created_at) VALUES (?, ?, ?, ?, ?)', [
-      t.id, t.name, JSON.stringify(t.exercises), t.sourceText, nowIso(),
+      t.id,
+      t.name,
+      JSON.stringify(t.exercises),
+      t.sourceText,
+      nowIso(),
     ]);
   }
   return { sessions: b.sessions.length, sets: b.sets.length };

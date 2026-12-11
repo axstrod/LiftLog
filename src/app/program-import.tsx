@@ -27,21 +27,28 @@ export default function ProgramImport() {
 
   return (
     <Screen>
-      <Text variant="muted">{'Paste your program. One exercise per line like "Bench 3x5" or "Rows 3x8-10 @8". Lines like "Day 1" or "Push" start a new workout.'}</Text>
+      <Text variant="muted">
+        {
+          'Paste your program. One exercise per line like "Bench 3x5" or "Rows 3x8-10 @8". Lines like "Day 1" or "Push" start a new workout.'
+        }
+      </Text>
       <Field label="Program" value={text} onChangeText={setText} placeholder={EXAMPLE} multiline />
       {days.map((d, i) => (
         <Card key={i}>
           <Text variant="heading">{d.name}</Text>
           {d.items.map((it, j) => (
             <Text key={j} style={{ color: it.exerciseId ? c.text : c.danger }}>
-              {it.exerciseId ? names[it.exerciseId] : `Not recognised: "${it.name}"`} · {it.sets}×{it.repMin === it.repMax ? it.repMin : `${it.repMin}-${it.repMax}`}
+              {it.exerciseId ? names[it.exerciseId] : `Not recognised: "${it.name}"`} · {it.sets}×
+              {it.repMin === it.repMax ? it.repMin : `${it.repMin}-${it.repMax}`}
               {it.targetRpe != null ? ` @${it.targetRpe}` : ''}
             </Text>
           ))}
         </Card>
       ))}
       {unmatched.length > 0 && (
-        <Text variant="small">Unrecognised lines are skipped. Rename them to match the exercise list, or create them as custom exercises first.</Text>
+        <Text variant="small">
+          Unrecognised lines are skipped. Rename them to match the exercise list, or create them as custom exercises first.
+        </Text>
       )}
       <Button
         title={days.length ? `Save ${days.length} workout${days.length > 1 ? 's' : ''}` : 'Save'}
@@ -49,7 +56,9 @@ export default function ProgramImport() {
         onPress={async () => {
           await write(async (db) => {
             for (const d of days) {
-              const items = d.items.filter((i) => i.exerciseId).map((i) => ({ exerciseId: i.exerciseId!, sets: i.sets, repMin: i.repMin, repMax: i.repMax, targetRpe: i.targetRpe }));
+              const items = d.items
+                .filter((i) => i.exerciseId)
+                .map((i) => ({ exerciseId: i.exerciseId!, sets: i.sets, repMin: i.repMin, repMax: i.repMax, targetRpe: i.targetRpe }));
               if (items.length) await saveTemplate(db, d.name, items, d.items.map((i) => i.line).join('\n'));
             }
           });

@@ -30,15 +30,30 @@ import { useSessionUi } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Screen, Stepper, Text } from '@/ui/components';
 import { space, useColors } from '@/ui/theme';
 
-const TYPE_LABEL: Record<SetType, string> = { warmup: 'Warm-up', working: 'Working', drop: 'Drop', failure: 'To failure' };
-const TYPE_SHORT: Record<SetType, string> = { warmup: 'W', working: '', drop: 'D', failure: 'F' };
+const EMPTY_LIST: string[] = [];
+const EMPTY_TARGETS: Record<string, { sets: number; repMin: number; repMax: number }> = {};
+const EMPTY_SWAPS: Record<string, string> = {};
+
+const TYPE_LABEL: Record<SetType, string> = {
+  warmup: 'Warm-up',
+  working: 'Working',
+  drop: 'Drop',
+  failure: 'To failure',
+};
+const TYPE_SHORT: Record<SetType, string> = {
+  warmup: 'W',
+  working: '',
+  drop: 'D',
+  failure: 'F',
+};
 
 export default function SessionScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const write = useWrite();
-  const planned = useSessionUi((s) => s.planned[id] ?? []);
-  const targets = useSessionUi((s) => s.targets[id] ?? {});
-  const swappedFor = useSessionUi((s) => s.swappedFor[id] ?? {});
+  // Selectors must return stable references (a fresh [] or {} each call loops forever).
+  const planned = useSessionUi((s) => s.planned[id] ?? EMPTY_LIST);
+  const targets = useSessionUi((s) => s.targets[id] ?? EMPTY_TARGETS);
+  const swappedFor = useSessionUi((s) => s.swappedFor[id] ?? EMPTY_SWAPS);
   const removeExercise = useSessionUi((s) => s.removeExercise);
 
   const { data } = useQuery(
@@ -55,7 +70,15 @@ export default function SessionScreen() {
           records = records.concat(recordsForSession(id, await listExerciseSets(db, e), (await getProfile(db)).e1rmFormula));
         }
       }
-      return { sets, exercises, session, last, profile: await getProfile(db), gym: await getDefaultGym(db), records };
+      return {
+        sets,
+        exercises,
+        session,
+        last,
+        profile: await getProfile(db),
+        gym: await getDefaultGym(db),
+        records,
+      };
     },
     [id, planned.join(',')],
   );
@@ -65,13 +88,22 @@ export default function SessionScreen() {
     return [...new Set([...data.sets.map((s) => s.exerciseId), ...planned])];
   }, [data, planned]);
 
-  if (!data || !data.session) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data || !data.session)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const exById = Object.fromEntries(data.exercises.map((e) => [e.id, e]));
   const finished = !!data.session.endedAt;
 
   return (
     <Screen>
-      <Stack.Screen options={{ title: finished ? 'Workout summary' : data.session.mode === 'short' ? '20-minute workout' : 'Workout' }} />
+      <Stack.Screen
+        options={{
+          title: finished ? 'Workout summary' : data.session.mode === 'short' ? '20-minute workout' : 'Workout',
+        }}
+      />
       {finished && <Summary sessionId={id} sets={data.sets} records={data.records} exById={exById} unit={data.profile.unitPref} />}
 
       {order.map((exId) => {
@@ -90,11 +122,23 @@ export default function SessionScreen() {
             unit={data.profile.unitPref}
             gym={data.gym}
             onRemove={() => removeExercise(id, exId)}
+            finished={finished}
           />
         );
       })}
 
-      <Button title="+ Add exercise" kind="secondary" onPress={() => router.push({ pathname: '/exercise-picker', params: { sessionId: id } })} />
+      {!finished && (
+        <Button
+          title="+ Add exercise"
+          kind="secondary"
+          onPress={() =>
+            router.push({
+              pathname: '/exercise-picker',
+              params: { sessionId: id },
+            })
+          }
+        />
+      )}
 
       {!finished ? (
         <Button
@@ -103,7 +147,14 @@ export default function SessionScreen() {
             if (data.sets.length === 0) {
               Alert.alert('No sets logged', 'Discard this workout?', [
                 { text: 'Keep going', style: 'cancel' },
-                { text: 'Discard', style: 'destructive', onPress: async () => { await write((db) => deleteSession(db, id)); router.back(); } },
+                {
+                  text: 'Discard',
+                  style: 'destructive',
+                  onPress: async () => {
+                    await write((db) => deleteSession(db, id));
+                    router.back();
+                  },
+                },
               ]);
               return;
             }
@@ -118,7 +169,14 @@ export default function SessionScreen() {
           onPress={() =>
             Alert.alert('Delete this workout?', 'This cannot be undone.', [
               { text: 'Cancel', style: 'cancel' },
-              { text: 'Delete', style: 'destructive', onPress: async () => { await write((db) => deleteSession(db, id)); router.back(); } },
+              {
+                text: 'Delete',
+                style: 'destructive',
+                onPress: async () => {
+                  await write((db) => deleteSession(db, id));
+                  router.back();
+                },
+              },
             ])
           }
         />
@@ -127,7 +185,19 @@ export default function SessionScreen() {
   );
 }
 
-function Summary({ sessionId, sets, records, exById, unit }: { sessionId: string; sets: StoredSet[]; records: PersonalRecord[]; exById: Record<string, Exercise>; unit: Unit }) {
+function Summary({
+  sessionId,
+  sets,
+  records,
+  exById,
+  unit,
+}: {
+  sessionId: string;
+  sets: StoredSet[];
+  records: PersonalRecord[];
+  exById: Record<string, Exercise>;
+  unit: Unit;
+}) {
   const write = useWrite();
   const [name, setName] = useState('');
   const [saved, setSaved] = useState(false);
@@ -184,6 +254,7 @@ function ExerciseCard({
   unit,
   gym,
   onRemove,
+  finished,
 }: {
   sessionId: string;
   exercise: Exercise;
@@ -195,6 +266,7 @@ function ExerciseCard({
   unit: Unit;
   gym: Gym;
   onRemove: () => void;
+  finished: boolean;
 }) {
   const c = useColors();
   const write = useWrite();
@@ -218,7 +290,16 @@ function ExerciseCard({
   const log = async (w: number, r: number, t: SetType | null, rpeVal: number | null) => {
     const resolvedType = t ?? suggestSetType(w, sets);
     await write(async (db) => {
-      await addSet(db, { sessionId, exerciseId: exercise.id, weightKg: w, reps: r, setType: resolvedType, rpe: rpeVal, userTagged: t != null, substitutedForExerciseId: substitutedFor });
+      await addSet(db, {
+        sessionId,
+        exerciseId: exercise.id,
+        weightKg: w,
+        reps: r,
+        setType: resolvedType,
+        rpe: rpeVal,
+        userTagged: t != null,
+        substitutedForExerciseId: substitutedFor,
+      });
       // A heavier set can turn earlier auto-tagged sets into warm-ups (and back).
       const heaviest = Math.max(w, ...sets.map((s) => s.weightKg));
       for (const s of sets) {
@@ -238,24 +319,57 @@ function ExerciseCard({
         <Pressable onPress={() => router.push(`/exercise/${exercise.id}`)} accessibilityRole="link" style={{ flex: 1 }}>
           <Text variant="heading">{exercise.name}</Text>
           {swappedFrom && <Text variant="small">Swapped in for {swappedFrom}</Text>}
-          {target && <Text variant="small">Target: {target.sets} × {target.repMin === target.repMax ? target.repMin : `${target.repMin}-${target.repMax}`}</Text>}
+          {target && (
+            <Text variant="small">
+              Target: {target.sets} × {target.repMin === target.repMax ? target.repMin : `${target.repMin}-${target.repMax}`}
+            </Text>
+          )}
         </Pressable>
-        <Button title="Swap" kind="ghost" onPress={() => router.push({ pathname: '/exercise-picker', params: { sessionId, swapFrom: exercise.id } })} accessibilityLabel={`Swap ${exercise.name}, bench taken`} />
-        {sets.length === 0 && <Button title="✕" kind="ghost" onPress={onRemove} accessibilityLabel={`Remove ${exercise.name}`} />}
+        {!finished && (
+          <Button
+            title="Swap"
+            kind="ghost"
+            onPress={() =>
+              router.push({
+                pathname: '/exercise-picker',
+                params: { sessionId, swapFrom: exercise.id },
+              })
+            }
+            accessibilityLabel={`Swap ${exercise.name}, bench taken`}
+          />
+        )}
+        {sets.length === 0 && !finished && (
+          <Button title="✕" kind="ghost" onPress={onRemove} accessibilityLabel={`Remove ${exercise.name}`} />
+        )}
       </Row>
 
       {last.length > 0 && (
         <Text variant="muted">
-          Last time: {last.map((s) => `${formatWeight(s.weightKg, unit, false)}×${s.reps}${TYPE_SHORT[s.setType] ? ` ${TYPE_SHORT[s.setType]}` : ''}`).join(', ')}
+          Last time:{' '}
+          {last
+            .map((s) => `${formatWeight(s.weightKg, unit, false)}×${s.reps}${TYPE_SHORT[s.setType] ? ` ${TYPE_SHORT[s.setType]}` : ''}`)
+            .join(', ')}
         </Text>
       )}
 
       {sets.map((s, i) => (
         <View key={s.id}>
           <Pressable onPress={() => setEditing(editing === s.id ? null : s.id)} accessibilityHint="Edit this set">
-            <Row style={{ paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: c.border }}>
-              <Text variant="muted" style={{ width: 28 }}>{TYPE_SHORT[s.setType] || i + 1 - sets.slice(0, i).filter((x) => x.setType === 'warmup').length}</Text>
-              <Text style={{ flex: 1, fontWeight: '600', color: s.setType === 'warmup' ? c.muted : c.text }}>
+            <Row
+              style={{
+                paddingVertical: 6,
+                borderBottomWidth: 1,
+                borderBottomColor: c.border,
+              }}>
+              <Text variant="muted" style={{ width: 28 }}>
+                {TYPE_SHORT[s.setType] || i + 1 - sets.slice(0, i).filter((x) => x.setType === 'warmup').length}
+              </Text>
+              <Text
+                style={{
+                  flex: 1,
+                  fontWeight: '600',
+                  color: s.setType === 'warmup' ? c.muted : c.text,
+                }}>
                 {formatWeight(s.weightKg, unit)} × {s.reps}
               </Text>
               {s.rpe != null && <Text variant="muted">RPE {s.rpe}</Text>}
@@ -265,44 +379,54 @@ function ExerciseCard({
         </View>
       ))}
 
-      <Row style={{ alignItems: 'flex-end' }}>
-        <Stepper label={`Weight (${unit})`} value={weight} onChange={setWeight} step={step} />
-      </Row>
-      {plates?.exact && plates.load && plates.load.perSide.length > 0 && (
-        <Text variant="small">Per side: {plates.load.perSide.map((p) => formatWeight(p, unit, false)).join(' + ')}</Text>
+      {finished ? (
+        sets.length > 0 && <Text variant="small">Tap a set to edit it.</Text>
+      ) : (
+        <>
+          <Row style={{ alignItems: 'flex-end' }}>
+            <Stepper label={`Weight (${unit})`} value={weight} onChange={setWeight} step={step} />
+          </Row>
+          {plates?.exact && plates.load && plates.load.perSide.length > 0 && (
+            <Text variant="small">Per side: {plates.load.perSide.map((p) => formatWeight(p, unit, false)).join(' + ')}</Text>
+          )}
+          {plates && !plates.exact && (
+            <Text variant="small" style={{ color: c.warn }}>
+              {"Can't load exactly with your plates."}
+            </Text>
+          )}
+          <Row>
+            <Stepper label="Reps" value={reps} onChange={(v) => setReps(Math.round(v))} step={1} decimals={0} />
+          </Row>
+          <Row style={{ flexWrap: 'wrap' }}>
+            {(['warmup', 'working', 'drop', 'failure'] as SetType[]).map((t) => (
+              <Chip key={t} label={TYPE_LABEL[t]} selected={type === t} onPress={() => setType(type === t ? null : t)} />
+            ))}
+            <Chip label={rpe != null ? `RPE ${rpe}` : 'RPE'} selected={showRpe || rpe != null} onPress={() => setShowRpe(!showRpe)} />
+          </Row>
+          {showRpe && (
+            <Row style={{ flexWrap: 'wrap' }}>
+              {[6, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
+                <Chip key={v} label={String(v)} selected={rpe === v} onPress={() => setRpe(rpe === v ? null : v)} />
+              ))}
+            </Row>
+          )}
+          <Row style={{ marginTop: space.xs }}>
+            <Button title="Log set" onPress={() => log(weightKg, reps, type, rpe)} disabled={reps <= 0} style={{ flex: 2 }} />
+            {sets.length > 0 && (
+              <Button
+                title="Repeat"
+                kind="secondary"
+                accessibilityLabel="Repeat the last set"
+                onPress={() => {
+                  const p = sets[sets.length - 1];
+                  log(p.weightKg, p.reps, p.userTagged ? p.setType : null, null);
+                }}
+                style={{ flex: 1 }}
+              />
+            )}
+          </Row>
+        </>
       )}
-      {plates && !plates.exact && <Text variant="small" style={{ color: c.warn }}>{"Can't load exactly with your plates."}</Text>}
-      <Row>
-        <Stepper label="Reps" value={reps} onChange={(v) => setReps(Math.round(v))} step={1} decimals={0} />
-      </Row>
-      <Row style={{ flexWrap: 'wrap' }}>
-        {(['warmup', 'working', 'drop', 'failure'] as SetType[]).map((t) => (
-          <Chip key={t} label={TYPE_LABEL[t]} selected={type === t} onPress={() => setType(type === t ? null : t)} />
-        ))}
-        <Chip label={rpe != null ? `RPE ${rpe}` : 'RPE'} selected={showRpe || rpe != null} onPress={() => setShowRpe(!showRpe)} />
-      </Row>
-      {showRpe && (
-        <Row style={{ flexWrap: 'wrap' }}>
-          {[6, 7, 7.5, 8, 8.5, 9, 9.5, 10].map((v) => (
-            <Chip key={v} label={String(v)} selected={rpe === v} onPress={() => setRpe(rpe === v ? null : v)} />
-          ))}
-        </Row>
-      )}
-      <Row style={{ marginTop: space.xs }}>
-        <Button title="Log set" onPress={() => log(weightKg, reps, type, rpe)} disabled={reps <= 0} style={{ flex: 2 }} />
-        {sets.length > 0 && (
-          <Button
-            title="Repeat"
-            kind="secondary"
-            accessibilityLabel="Repeat the last set"
-            onPress={() => {
-              const p = sets[sets.length - 1];
-              log(p.weightKg, p.reps, p.userTagged ? p.setType : null, null);
-            }}
-            style={{ flex: 1 }}
-          />
-        )}
-      </Row>
     </Card>
   );
 }
@@ -329,7 +453,14 @@ function SetEditor({ set, unit, onDone }: { set: StoredSet; unit: Unit; onDone: 
         <Button
           title="Save"
           onPress={async () => {
-            await write((db) => updateSet(db, set.id, { weightKg: fromDisplay(w, unit), reps: r, setType: t, userTagged: t !== set.setType || set.userTagged }));
+            await write((db) =>
+              updateSet(db, set.id, {
+                weightKg: fromDisplay(w, unit),
+                reps: r,
+                setType: t,
+                userTagged: t !== set.setType || set.userTagged,
+              }),
+            );
             onDone();
           }}
           style={{ flex: 1 }}

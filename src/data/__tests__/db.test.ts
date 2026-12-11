@@ -90,8 +90,12 @@ it('bodyweight: one entry per day, latest value wins', async () => {
 
 it('custom exercises', async () => {
   const e = await addCustomExercise(db, {
-    name: 'Landmine Press', equipment: 'barbell', primaryMuscle: 'front_delts', secondaryMuscles: ['chest'],
-    movementPattern: 'vertical_press', usesBodyweight: false,
+    name: 'Landmine Press',
+    equipment: 'barbell',
+    primaryMuscle: 'front_delts',
+    secondaryMuscles: ['chest'],
+    movementPattern: 'vertical_press',
+    usesBodyweight: false,
   });
   expect((await listExercises(db)).find((x) => x.id === e.id)?.isCustom).toBe(true);
 });

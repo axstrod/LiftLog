@@ -34,7 +34,17 @@ export function RestTimerBanner() {
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={{ position: 'absolute', left: space.md, right: space.md, bottom: insets.bottom + 64, backgroundColor: c.cardAlt, borderRadius: radius, padding: space.md, borderWidth: 1, borderColor: c.border }}>
+      style={{
+        position: 'absolute',
+        left: space.md,
+        right: space.md,
+        bottom: insets.bottom + 64,
+        backgroundColor: c.cardAlt,
+        borderRadius: radius,
+        padding: space.md,
+        borderWidth: 1,
+        borderColor: c.border,
+      }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <View>
           <Text variant="small">Rest</Text>

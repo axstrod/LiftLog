@@ -20,7 +20,12 @@ export default function SettingsScreen() {
   const write = useWrite();
   const { data } = useQuery(getProfile);
   const [name, setName] = useState<string | null>(null);
-  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const set = (p: Partial<Profile>) => write((d) => updateProfile(d, p));
   const stamp = new Date().toISOString().slice(0, 10);
 
@@ -74,12 +79,20 @@ export default function SettingsScreen() {
         <Button
           title="Export sets (CSV)"
           kind="secondary"
-          onPress={async () => shareText(`liftlog-sets-${stamp}.csv`, setsToCsv(await listAllSets(db), await listSessions(db, 1_000_000), await listExercises(db)), 'text/csv')}
+          onPress={async () =>
+            shareText(
+              `liftlog-sets-${stamp}.csv`,
+              setsToCsv(await listAllSets(db), await listSessions(db, 1_000_000), await listExercises(db)),
+              'text/csv',
+            )
+          }
         />
         <Button
           title="Export full backup (JSON)"
           kind="secondary"
-          onPress={async () => shareText(`liftlog-backup-${stamp}.json`, JSON.stringify(await buildExport(db), null, 2), 'application/json')}
+          onPress={async () =>
+            shareText(`liftlog-backup-${stamp}.json`, JSON.stringify(await buildExport(db), null, 2), 'application/json')
+          }
         />
       </Card>
     </Screen>

@@ -25,11 +25,19 @@ export default function ProgressScreen() {
     profile: await getProfile(db),
     bw: await listBodyweight(db),
   }));
-  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const unit = data.profile.unitPref;
   const done = data.sessions.filter((s) => s.endedAt);
   const sum = weeklySummary(now, done, data.sets, data.exercises, { formula: data.profile.e1rmFormula, goal: data.profile.goal });
-  const cb = comebackState(now, done.map((s) => s.startedAt));
+  const cb = comebackState(
+    now,
+    done.map((s) => s.startedAt),
+  );
   const muscles = (Object.entries(sum.setsPerMuscle) as [Muscle, number][]).sort((a, b) => b[1] - a[1]);
 
   // Bodyweight: one 7-day average per week for the last 12 weeks.
@@ -47,14 +55,17 @@ export default function ProgressScreen() {
       {cb.kind === 'missed' && (
         <Card>
           <Text variant="heading">{`It's been ${cb.daysSince} days`}</Text>
-          <Text variant="muted">No problem. A short session keeps the habit going: try the 20-minute version of any saved workout on the Train tab.</Text>
+          <Text variant="muted">
+            No problem. A short session keeps the habit going: try the 20-minute version of any saved workout on the Train tab.
+          </Text>
         </Card>
       )}
       {cb.kind === 'long_break' && (
         <Card>
           <Text variant="heading">Welcome back</Text>
           <Text variant="muted">
-            After {cb.daysSince} days off, start at about {Math.round(cb.loadFactor * 100)}% of your previous working weights and build back over 2 to 3 sessions. Strength returns quickly.
+            After {cb.daysSince} days off, start at about {Math.round(cb.loadFactor * 100)}% of your previous working weights and build back
+            over 2 to 3 sessions. Strength returns quickly.
           </Text>
         </Card>
       )}
@@ -65,12 +76,18 @@ export default function ProgressScreen() {
           <Text variant="heading">This week</Text>
           <Text>
             {sum.sessions} {sum.sessions === 1 ? 'workout' : 'workouts'}
-            <Text variant="muted"> · your 4-week average is {sum.sessionsLast4WeeksAvg.toFixed(1)} a week</Text>
+            {sum.sessionsLast4WeeksAvg > 0 && (
+              <Text variant="muted"> · your 4-week average is {sum.sessionsLast4WeeksAvg.toFixed(1)} a week</Text>
+            )}
           </Text>
           <Text>
             {sum.workingSets} working sets · {formatWeight(sum.volumeKg, unit)} volume
             {sum.volumeChangePct != null && (
-              <Text variant="muted"> ({sum.volumeChangePct >= 0 ? '+' : ''}{Math.round(sum.volumeChangePct)}% vs last week)</Text>
+              <Text variant="muted">
+                {' '}
+                ({sum.volumeChangePct >= 0 ? '+' : ''}
+                {Math.round(sum.volumeChangePct)}% vs last week)
+              </Text>
             )}
           </Text>
         </Card>
@@ -111,7 +128,14 @@ export default function ProgressScreen() {
                 <Text variant="muted">{n % 1 ? n.toFixed(1) : n}</Text>
               </Row>
               <View style={{ height: 6, backgroundColor: c.cardAlt, borderRadius: 3 }}>
-                <View style={{ width: `${Math.min(100, (n / WEEKLY_SET_TARGET) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: n >= WEEKLY_SET_TARGET ? c.good : c.accent }} />
+                <View
+                  style={{
+                    width: `${Math.min(100, (n / WEEKLY_SET_TARGET) * 100)}%`,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: n >= WEEKLY_SET_TARGET ? c.good : c.accent,
+                  }}
+                />
               </View>
             </View>
           ))}

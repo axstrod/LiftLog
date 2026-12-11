@@ -20,11 +20,7 @@ export interface PersonalRecord {
  * Only working sets count. The first-ever session for an exercise produces no records
  * (there is nothing to beat yet).
  */
-export function recordsForSession(
-  sessionId: string,
-  exerciseSets: LoggedSet[],
-  formula: E1rmFormula = 'epley',
-): PersonalRecord[] {
+export function recordsForSession(sessionId: string, exerciseSets: LoggedSet[], formula: E1rmFormula = 'epley'): PersonalRecord[] {
   const working = exerciseSets.filter(isWorkingSet);
   const current = working.filter((s) => s.sessionId === sessionId);
   const sessionStart = current.reduce((m, s) => (s.loggedAt < m ? s.loggedAt : m), '9999');
@@ -34,8 +30,7 @@ export function recordsForSession(
   const out: PersonalRecord[] = [];
 
   // Rep maxes: best current set per rep count vs best earlier at that rep count.
-  const bestAt = (sets: LoggedSet[], reps: number) =>
-    Math.max(-Infinity, ...sets.filter((s) => s.reps === reps).map((s) => s.weightKg));
+  const bestAt = (sets: LoggedSet[], reps: number) => Math.max(-Infinity, ...sets.filter((s) => s.reps === reps).map((s) => s.weightKg));
   const repCounts = [...new Set(current.map((s) => s.reps))].filter((r) => r >= 1 && r <= 10);
   for (const reps of repCounts.sort((a, b) => a - b)) {
     const now = bestAt(current, reps);

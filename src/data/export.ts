@@ -23,7 +23,20 @@ const esc = (v: unknown): string => {
 export function setsToCsv(sets: StoredSet[], sessions: Session[], exercises: Exercise[]): string {
   const sById = Object.fromEntries(sessions.map((s) => [s.id, s]));
   const eById = Object.fromEntries(exercises.map((e) => [e.id, e]));
-  const header = ['session_start', 'exercise', 'set_order', 'set_type', 'weight_kg', 'reps', 'rpe', 'rir', 'capture_method', 'substituted_for', 'notes', 'logged_at'];
+  const header = [
+    'session_start',
+    'exercise',
+    'set_order',
+    'set_type',
+    'weight_kg',
+    'reps',
+    'rpe',
+    'rir',
+    'capture_method',
+    'substituted_for',
+    'notes',
+    'logged_at',
+  ];
   const rows = sets.map((x) =>
     [
       sById[x.sessionId]?.startedAt ?? '',

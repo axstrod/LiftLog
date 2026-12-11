@@ -30,7 +30,12 @@ export default function TrainScreen() {
   }));
   const [bw, setBw] = useState('');
 
-  if (!data) return <Screen><Text>Loading…</Text></Screen>;
+  if (!data)
+    return (
+      <Screen>
+        <Text>Loading…</Text>
+      </Screen>
+    );
   const unit = data.profile.unitPref;
   const exName = Object.fromEntries(data.exercises.map((e) => [e.id, e.name]));
   const avg = currentBodyweight(data.bodyweight);
@@ -42,9 +47,7 @@ export default function TrainScreen() {
     }
     const s = await write((db) => startSession(db, { templateId: t?.id, mode }));
     if (t) {
-      const items = mode === 'short'
-        ? t.exercises.slice(0, 2).map((e) => ({ ...e, sets: Math.min(e.sets, 3) }))
-        : t.exercises;
+      const items = mode === 'short' ? t.exercises.slice(0, 2).map((e) => ({ ...e, sets: Math.min(e.sets, 3) })) : t.exercises;
       setPlan(s.id, items);
     }
     router.push(`/session/${s.id}`);
@@ -57,7 +60,9 @@ export default function TrainScreen() {
       {data.active ? (
         <Card>
           <Text variant="heading">Workout in progress</Text>
-          <Text variant="muted">Started {new Date(data.active.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text>
+          <Text variant="muted">
+            Started {new Date(data.active.startedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+          </Text>
           <Button title="Resume workout" onPress={() => router.push(`/session/${data.active!.id}`)} />
         </Card>
       ) : (
@@ -75,7 +80,11 @@ export default function TrainScreen() {
         <Card key={t.id}>
           <Text variant="heading">{t.name}</Text>
           <Text variant="muted" numberOfLines={2}>
-            {t.exercises.map((e) => `${exName[e.exerciseId] ?? e.exerciseId} ${e.sets}×${e.repMin === e.repMax ? e.repMin : `${e.repMin}-${e.repMax}`}`).join(' · ')}
+            {t.exercises
+              .map(
+                (e) => `${exName[e.exerciseId] ?? e.exerciseId} ${e.sets}×${e.repMin === e.repMax ? e.repMin : `${e.repMin}-${e.repMax}`}`,
+              )
+              .join(' · ')}
           </Text>
           <Row>
             <Button title="Start" onPress={() => start(t)} style={{ flex: 1 }} />
@@ -96,10 +105,10 @@ export default function TrainScreen() {
 
       <Card>
         <Text variant="heading">Bodyweight</Text>
-        <Text variant="muted">{avg != null ? `7-day average: ${formatWeight(avg, unit)}` : 'Log your weight to track the 7-day average.'}</Text>
-        <Row>
-          <Field label={`Today (${unit})`} value={bw} onChangeText={setBw} keyboardType="decimal-pad" placeholder="e.g. 80.5" />
-        </Row>
+        <Text variant="muted">
+          {avg != null ? `7-day average: ${formatWeight(avg, unit)}` : 'Log your weight to track the 7-day average.'}
+        </Text>
+        <Field label={`Today (${unit})`} value={bw} onChangeText={setBw} keyboardType="decimal-pad" placeholder="e.g. 80.5" />
         <Button
           title="Save weight"
           kind="secondary"

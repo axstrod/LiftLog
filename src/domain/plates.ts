@@ -39,9 +39,7 @@ function better(a: number[], b: number[]): boolean {
 
 /** All achievable per-side loads (10 g units) -> best combination. */
 function achievable(stock: PlateStock[]): Map<number, number[]> {
-  const pairs = [...stock]
-    .filter((p) => p.weightKg > 0 && p.count >= 2)
-    .sort((a, b) => b.weightKg - a.weightKg);
+  const pairs = [...stock].filter((p) => p.weightKg > 0 && p.count >= 2).sort((a, b) => b.weightKg - a.weightKg);
   let best = new Map<number, number[]>([[0, []]]);
   for (const p of pairs) {
     const g = UNITS(p.weightKg);

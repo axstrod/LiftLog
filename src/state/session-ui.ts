@@ -18,8 +18,7 @@ export const useSessionUi = create<SessionUi>((set) => ({
   planned: {},
   swappedFor: {},
   targets: {},
-  addExercise: (sid, id) =>
-    set((s) => ({ planned: { ...s.planned, [sid]: [...(s.planned[sid] ?? []).filter((x) => x !== id), id] } })),
+  addExercise: (sid, id) => set((s) => ({ planned: { ...s.planned, [sid]: [...(s.planned[sid] ?? []).filter((x) => x !== id), id] } })),
   removeExercise: (sid, id) => set((s) => ({ planned: { ...s.planned, [sid]: (s.planned[sid] ?? []).filter((x) => x !== id) } })),
   swap: (sid, from, to) =>
     set((s) => {
@@ -37,6 +36,9 @@ export const useSessionUi = create<SessionUi>((set) => ({
   setPlan: (sid, items) =>
     set((s) => ({
       planned: { ...s.planned, [sid]: items.map((i) => i.exerciseId) },
-      targets: { ...s.targets, [sid]: Object.fromEntries(items.map((i) => [i.exerciseId, { sets: i.sets, repMin: i.repMin, repMax: i.repMax }])) },
+      targets: {
+        ...s.targets,
+        [sid]: Object.fromEntries(items.map((i) => [i.exerciseId, { sets: i.sets, repMin: i.repMin, repMax: i.repMax }])),
+      },
     })),
 }));

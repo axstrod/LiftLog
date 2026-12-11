@@ -52,10 +52,7 @@ export function e1rm(weightKg: number, reps: number, formula: E1rmFormula = 'epl
  * Effort-adjusted e1RM: uses reps + RIR as the reps-to-failure, only when RIR <= 3,
  * and caps reps + RIR at 10. Falls back to the plain e1RM otherwise.
  */
-export function effortAdjustedE1rm(
-  s: Pick<LoggedSet, 'weightKg' | 'reps' | 'rir' | 'rpe'>,
-  formula: E1rmFormula = 'epley',
-): number | null {
+export function effortAdjustedE1rm(s: Pick<LoggedSet, 'weightKg' | 'reps' | 'rir' | 'rpe'>, formula: E1rmFormula = 'epley'): number | null {
   const rir = rirOf(s);
   if (rir == null || rir < 0 || rir > MAX_ADJUST_RIR) return e1rm(s.weightKg, s.reps, formula);
   if (s.reps < 1) return null;
@@ -73,9 +70,7 @@ export function bestE1rm(
   for (const s of sets) {
     if (!isWorkingSet(s)) continue;
     const load = effectiveLoadKg(s, opts.exercise, opts.bodyweightKg);
-    const v = opts.effortAdjusted
-      ? effortAdjustedE1rm({ ...s, weightKg: load }, formula)
-      : e1rm(load, s.reps, formula);
+    const v = opts.effortAdjusted ? effortAdjustedE1rm({ ...s, weightKg: load }, formula) : e1rm(load, s.reps, formula);
     if (v != null && (best == null || v > best)) best = v;
   }
   return best;
@@ -86,9 +81,7 @@ export function volumeLoad(
   sets: LoggedSet[],
   opts: { exercise?: Pick<Exercise, 'usesBodyweight'>; bodyweightKg?: number | null } = {},
 ): number {
-  return sets
-    .filter(isWorkingSet)
-    .reduce((sum, s) => sum + effectiveLoadKg(s, opts.exercise, opts.bodyweightKg) * s.reps, 0);
+  return sets.filter(isWorkingSet).reduce((sum, s) => sum + effectiveLoadKg(s, opts.exercise, opts.bodyweightKg) * s.reps, 0);
 }
 
 export function totalSets(sets: LoggedSet[]): number {

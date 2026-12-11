@@ -5,8 +5,16 @@ import type { LoggedSet } from '../types';
 
 let i = 0;
 const s = (sessionId: string, day: string, weightKg: number, reps: number, extra: Partial<LoggedSet> = {}): LoggedSet => ({
-  id: `x${i++}`, sessionId, exerciseId: 'bench_press', order: i, setType: 'working', weightKg, reps,
-  captureMethod: 'manual', loggedAt: `${day}T10:00:${String(i % 60).padStart(2, '0')}Z`, ...extra,
+  id: `x${i++}`,
+  sessionId,
+  exerciseId: 'bench_press',
+  order: i,
+  setType: 'working',
+  weightKg,
+  reps,
+  captureMethod: 'manual',
+  loggedAt: `${day}T10:00:${String(i % 60).padStart(2, '0')}Z`,
+  ...extra,
 });
 
 describe('personal records', () => {

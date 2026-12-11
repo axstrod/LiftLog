@@ -23,7 +23,11 @@ export function comebackState(nowIso: string, sessionStarts: string[]): Comeback
   const last = Date.parse(sorted[sorted.length - 1]);
   const daysSince = Math.floor((Date.parse(nowIso) - last) / DAY);
   if (daysSince >= LONG_BREAK_DAYS) return { kind: 'long_break', daysSince, loadFactor: COMEBACK_LOAD_FACTOR };
-  const gaps = sorted.slice(-6).map((t, i, a) => (i === 0 ? null : (Date.parse(t) - Date.parse(a[i - 1])) / DAY)).filter((g): g is number => g != null).sort((a, b) => a - b);
+  const gaps = sorted
+    .slice(-6)
+    .map((t, i, a) => (i === 0 ? null : (Date.parse(t) - Date.parse(a[i - 1])) / DAY))
+    .filter((g): g is number => g != null)
+    .sort((a, b) => a - b);
   const usual = gaps.length ? gaps[Math.floor(gaps.length / 2)] : 3;
   return daysSince > Math.max(usual, 1) + 2 ? { kind: 'missed', daysSince } : { kind: 'on_track', daysSince };
 }

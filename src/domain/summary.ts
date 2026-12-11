@@ -64,16 +64,20 @@ export function weeklySummary(
   const perMuscle = setsPerMuscle(weekSets, byId);
   const trained = Object.keys(perMuscle) as Muscle[];
   const musclesUnderTarget =
-    opts.goal === 'muscle' || opts.goal === undefined
-      ? trained.filter((m) => (perMuscle[m] ?? 0) < WEEKLY_SET_TARGET).sort()
-      : [];
+    opts.goal === 'muscle' || opts.goal === undefined ? trained.filter((m) => (perMuscle[m] ?? 0) < WEEKLY_SET_TARGET).sort() : [];
 
   const liftChanges: LiftChange[] = [];
   const exIds = [...new Set(weekSets.map((s) => s.exerciseId))];
   for (const id of exIds) {
-    const now_ = bestE1rm(weekSets.filter((s) => s.exerciseId === id), opts.formula);
+    const now_ = bestE1rm(
+      weekSets.filter((s) => s.exerciseId === id),
+      opts.formula,
+    );
     if (now_ == null) continue;
-    const prev = bestE1rm(sets.filter((s) => s.exerciseId === id && weekStart(s.loggedAt) < ws), opts.formula);
+    const prev = bestE1rm(
+      sets.filter((s) => s.exerciseId === id && weekStart(s.loggedAt) < ws),
+      opts.formula,
+    );
     liftChanges.push({ exerciseId: id, name: byId[id]?.name ?? id, bestE1rmKg: now_, previousBestE1rmKg: prev });
   }
   liftChanges.sort((a, b) => b.bestE1rmKg - a.bestE1rmKg);

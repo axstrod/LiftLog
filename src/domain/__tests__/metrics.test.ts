@@ -34,8 +34,7 @@ describe('worked example from the spec (3 x 100 kg x 5, last set RPE 8, 80 kg bo
   it('volume load = 1,500 kg', () => expect(volumeLoad(sets)).toBe(1500));
   it('Epley e1RM = 116.7 kg', () => expect(e1rm(100, 5, 'epley')).toBeCloseTo(116.667, 3));
   it('Brzycki e1RM = 112.5 kg', () => expect(e1rm(100, 5, 'brzycki')).toBeCloseTo(112.5, 6));
-  it('effort-adjusted Epley = 123.3 kg', () =>
-    expect(effortAdjustedE1rm(sets[2], 'epley')).toBeCloseTo(123.333, 3));
+  it('effort-adjusted Epley = 123.3 kg', () => expect(effortAdjustedE1rm(sets[2], 'epley')).toBeCloseTo(123.333, 3));
   it('relative strength = 1.46x', () => expect(relativeStrength(e1rm(100, 5)!, 80)).toBeCloseTo(1.458, 3));
 });
 

@@ -9,8 +9,36 @@ import { useSessionUi } from '@/state/session-ui';
 import { Button, Card, Chip, Field, Row, Text } from '@/ui/components';
 import { space, useColors } from '@/ui/theme';
 
-const MUSCLES: Muscle[] = ['chest', 'upper_back', 'lats', 'front_delts', 'side_delts', 'rear_delts', 'biceps', 'triceps', 'quads', 'hamstrings', 'glutes', 'calves', 'abs', 'lower_back', 'adductors', 'forearms'];
-const PATTERNS: MovementPattern[] = ['horizontal_press', 'vertical_press', 'squat', 'hinge', 'lunge', 'horizontal_pull', 'vertical_pull', 'isolation', 'core', 'carry'];
+const MUSCLES: Muscle[] = [
+  'chest',
+  'upper_back',
+  'lats',
+  'front_delts',
+  'side_delts',
+  'rear_delts',
+  'biceps',
+  'triceps',
+  'quads',
+  'hamstrings',
+  'glutes',
+  'calves',
+  'abs',
+  'lower_back',
+  'adductors',
+  'forearms',
+];
+const PATTERNS: MovementPattern[] = [
+  'horizontal_press',
+  'vertical_press',
+  'squat',
+  'hinge',
+  'lunge',
+  'horizontal_pull',
+  'vertical_pull',
+  'isolation',
+  'core',
+  'carry',
+];
 const EQUIPMENT: Equipment[] = ['barbell', 'dumbbell', 'machine', 'cable', 'bodyweight', 'kettlebell', 'band'];
 const pretty = (s: string) => s.replace(/_/g, ' ').replace(/^\w/, (x) => x.toUpperCase());
 
@@ -46,7 +74,15 @@ export default function ExercisePicker() {
   };
 
   const Item = ({ e }: { e: Exercise }) => (
-    <Pressable onPress={() => choose(e)} accessibilityRole="button" style={({ pressed }) => ({ paddingVertical: space.md, borderBottomWidth: 1, borderBottomColor: c.border, opacity: pressed ? 0.6 : 1 })}>
+    <Pressable
+      onPress={() => choose(e)}
+      accessibilityRole="button"
+      style={({ pressed }) => ({
+        paddingVertical: space.md,
+        borderBottomWidth: 1,
+        borderBottomColor: c.border,
+        opacity: pressed ? 0.6 : 1,
+      })}>
       <Text style={{ fontWeight: '600' }}>{e.name}</Text>
       <Text variant="small">
         {pretty(e.primaryMuscle)} · {e.equipment}
@@ -55,7 +91,17 @@ export default function ExercisePicker() {
     </Pressable>
   );
 
-  if (creating) return <CreateExercise initialName={q} onCreated={(e) => { setCreating(false); choose(e); }} onCancel={() => setCreating(false)} />;
+  if (creating)
+    return (
+      <CreateExercise
+        initialName={q}
+        onCreated={(e) => {
+          setCreating(false);
+          choose(e);
+        }}
+        onCancel={() => setCreating(false)}
+      />
+    );
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg, padding: space.lg, gap: space.sm }}>
@@ -74,9 +120,11 @@ export default function ExercisePicker() {
         showsHorizontalScrollIndicator={false}
         data={MUSCLES}
         keyExtractor={(m) => m}
-        style={{ flexGrow: 0 }}
+        style={{ flexGrow: 0, minHeight: 44 }}
         contentContainerStyle={{ gap: space.sm }}
-        renderItem={({ item }) => <Chip label={pretty(item)} selected={muscle === item} onPress={() => setMuscle(muscle === item ? null : item)} />}
+        renderItem={({ item }) => (
+          <Chip label={pretty(item)} selected={muscle === item} onPress={() => setMuscle(muscle === item ? null : item)} />
+        )}
       />
       <FlatList
         data={list}
@@ -87,12 +135,19 @@ export default function ExercisePicker() {
       />
     </View>
   );
-
 }
 
-function CreateExercise({ initialName, onCreated, onCancel }: { initialName: string; onCreated: (e: Exercise) => void; onCancel: () => void }) {
-const c = useColors();
-const write = useWrite();
+function CreateExercise({
+  initialName,
+  onCreated,
+  onCancel,
+}: {
+  initialName: string;
+  onCreated: (e: Exercise) => void;
+  onCancel: () => void;
+}) {
+  const c = useColors();
+  const write = useWrite();
   const [name, setName] = useState(initialName);
   const [equipment, setEquipment] = useState<Equipment>('barbell');
   const [primary, setPrimary] = useState<Muscle>('chest');
@@ -102,11 +157,23 @@ const write = useWrite();
     <View style={{ flex: 1, backgroundColor: c.bg, padding: space.lg, gap: space.sm }}>
       <Field label="Name" value={name} onChangeText={setName} />
       <Text variant="small">Equipment</Text>
-      <Row style={{ flexWrap: 'wrap' }}>{EQUIPMENT.map((x) => <Chip key={x} label={pretty(x)} selected={equipment === x} onPress={() => setEquipment(x)} />)}</Row>
+      <Row style={{ flexWrap: 'wrap' }}>
+        {EQUIPMENT.map((x) => (
+          <Chip key={x} label={pretty(x)} selected={equipment === x} onPress={() => setEquipment(x)} />
+        ))}
+      </Row>
       <Text variant="small">Main muscle</Text>
-      <Row style={{ flexWrap: 'wrap' }}>{MUSCLES.map((x) => <Chip key={x} label={pretty(x)} selected={primary === x} onPress={() => setPrimary(x)} />)}</Row>
+      <Row style={{ flexWrap: 'wrap' }}>
+        {MUSCLES.map((x) => (
+          <Chip key={x} label={pretty(x)} selected={primary === x} onPress={() => setPrimary(x)} />
+        ))}
+      </Row>
       <Text variant="small">Movement (used for swaps)</Text>
-      <Row style={{ flexWrap: 'wrap' }}>{PATTERNS.map((x) => <Chip key={x} label={pretty(x)} selected={pattern === x} onPress={() => setPattern(x)} />)}</Row>
+      <Row style={{ flexWrap: 'wrap' }}>
+        {PATTERNS.map((x) => (
+          <Chip key={x} label={pretty(x)} selected={pattern === x} onPress={() => setPattern(x)} />
+        ))}
+      </Row>
       <Chip label="Bodyweight counts toward load" selected={bw} onPress={() => setBw(!bw)} />
       <Row>
         <Button title="Cancel" kind="secondary" onPress={onCancel} style={{ flex: 1 }} />
@@ -115,7 +182,16 @@ const write = useWrite();
           disabled={!name.trim()}
           style={{ flex: 1 }}
           onPress={async () => {
-            const e = await write((db) => addCustomExercise(db, { name: name.trim(), equipment, primaryMuscle: primary, secondaryMuscles: [], movementPattern: pattern, usesBodyweight: bw }));
+            const e = await write((db) =>
+              addCustomExercise(db, {
+                name: name.trim(),
+                equipment,
+                primaryMuscle: primary,
+                secondaryMuscles: [],
+                movementPattern: pattern,
+                usesBodyweight: bw,
+              }),
+            );
             onCreated(e);
           }}
         />

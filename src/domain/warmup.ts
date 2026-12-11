@@ -13,9 +13,7 @@ export function suggestSetType(weightKg: number, sessionSetsForExercise: Pick<Lo
  * Re-evaluate tags after a heavier set arrives: sets the user has not manually
  * tagged are re-suggested against the new heaviest weight.
  */
-export function retagSession<T extends Pick<LoggedSet, 'weightKg' | 'setType'> & { userTagged?: boolean }>(
-  sets: T[],
-): T[] {
+export function retagSession<T extends Pick<LoggedSet, 'weightKg' | 'setType'> & { userTagged?: boolean }>(sets: T[]): T[] {
   const heaviest = Math.max(0, ...sets.map((s) => s.weightKg));
   return sets.map((s) => {
     if (s.userTagged || s.setType === 'drop' || s.setType === 'failure') return s;
