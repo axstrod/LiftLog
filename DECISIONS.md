@@ -2,6 +2,7 @@
 
 Choices made where the spec was silent or where reality differed. Newest first.
 
+- **2026-12-11 · Plate reading is pure and conservative.** `src/domain/plate-reading.ts` maps detected plate colour + size to weight (IWF colours by default; the gym's own colour map overrides). It never guesses black/unknown or low-confidence plates, refuses loads that differ side to side or that the gym's inventory can't build, and in those cases asks the user with a pre-filled guess. With one sleeve visible it assumes a symmetric load. No camera model yet.
 - **2026-12-11 · Coach notes for stalled lifts.** A lift trained in the last 4 weeks with no new best e1RM for 3 weeks gets one suggestion based on recent effort: average RIR ≤ 1 → one lighter week at ~90% of the recent top weight (app convention); RIR ≥ 3 → train closer to failure first; otherwise or RIR unknown → change the rep range. Strength-for-bodyweight is shown for barbell-style big lifts only (not dips or pull-ups, whose load already includes bodyweight).
 - **2026-12-11 · Plain SQL instead of Drizzle ORM.** The schema is small, and a thin `Db` interface lets the exact same storage code run in Jest via sql.js. Revisit if migrations get complex.
 - **2026-12-11 · No chart library yet.** `src/ui/mini-chart.tsx` draws simple bars with Views, so Phase 1 runs in Expo Go with no native modules. Replace with react-native-skia charts when the dev build arrives for the camera work.
