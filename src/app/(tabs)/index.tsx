@@ -7,12 +7,14 @@ import {
   getProfile,
   listBodyweight,
   listExercises,
+  listSessions,
   listTemplates,
   logBodyweight,
   startSession,
   type Template,
 } from '@/data/db';
 import { currentBodyweight } from '@/domain/bodyweight';
+import { orderByUpNext } from '@/domain/rotation';
 import { formatWeight, fromDisplay } from '@/domain/units';
 import { useQuery, useWrite } from '@/state/data';
 import { useSessionUi } from '@/state/session-ui';
@@ -24,6 +26,7 @@ export default function TrainScreen() {
   const { data } = useQuery(async (db) => ({
     active: await getActiveSession(db),
     templates: await listTemplates(db),
+    sessions: await listSessions(db, 200),
     profile: await getProfile(db),
     bodyweight: await listBodyweight(db),
     exercises: await listExercises(db),
@@ -76,9 +79,10 @@ export default function TrainScreen() {
       {data.templates.length === 0 && (
         <Text variant="muted">No saved workouts yet. Finish a workout and save it, or paste a program you already follow.</Text>
       )}
-      {data.templates.map((t) => (
+      {orderByUpNext(data.templates, data.sessions).map((t, i) => (
         <Card key={t.id}>
           <Text variant="heading">{t.name}</Text>
+          {i === 0 && data.templates.length > 1 && <Text variant="small">Up next</Text>}
           <Text variant="muted" numberOfLines={2}>
             {t.exercises
               .map(
